@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ett veganskt julbord</title>
+<meta name="description" content="Recept på ett veganskt julbord: sill, skinka, Janssons, köttbullar, godis och glögg.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   occasion: a cosy, candlelit Christmas table, warm and calm
+   IDEA    the page is the table itself in a dark room; the menu and the recipes are cream place cards like the course cards on the runner
+   PICTURE the photo of the whole julbord, every dish clickable, the candle glow flickering
+   COLOUR  room-dark brown ground, cream cards, runner red, candle gold
+   TYPE    EB Garamond throughout, italic for card headings as on the place cards
+   LAYOUT  laptop: title across the top, the table photo on the left and a sticky column of cards on the right; phone: title, photo, menu card, recipes open full screen */
+:root {
+  --room: #140e0a;
+  --room-2: #1e1510;
+  --on-dark: #f1e6d2;
+  --on-dark-soft: #c4b298;
+  --gold: #e6c27f;
+  --cream: #f4ead7;
+  --cream-hi: #fbf6ec;
+  --ink: #2b2018;
+  --soft: #6b5c4c;
+  --rule: #ddcbab;
+  --line: #c6ad86;
+  --red: #8e1c27;
+  --red-wash: #eed5cb;
+  --serif: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--room); }
+body {
+  margin: 0;
+  background: radial-gradient(900px 560px at 22% 0, rgba(214, 150, 70, .17), transparent 72%) no-repeat, var(--room);
+  color: var(--on-dark);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+html:has(.sheet[open]) { overflow: hidden; }
+a { color: var(--gold); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Sidhuvud */
+.masthead { max-width: 1240px; margin: 0 auto; padding: clamp(28px, 5vw, 52px) 20px 24px; }
+.kicker { margin: 0 0 6px; color: var(--on-dark-soft); font-style: italic; font-size: 1.2rem; }
+h1 { margin: 0; font-weight: 500; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.05; letter-spacing: -.01em; color: #f7eddc; text-wrap: balance; }
+.dek { margin: 12px 0 0; max-width: 32em; font-size: 1.2rem; color: var(--on-dark-soft); }
+.mast-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 0; }
+@media (min-width: 1000px) { .to-menu { display: none; } }
+
+/* Bordet och spalten bredvid */
+.layout { max-width: 1240px; margin: 0 auto; padding: 0 20px 48px; display: grid; gap: 28px; }
+.layout > * { min-width: 0; }
+@media (min-width: 1000px) {
+  .layout { grid-template-columns: minmax(0, 600px) minmax(380px, 1fr); gap: 40px; align-items: start; }
+  .panel { position: sticky; top: 0; max-height: 100vh; overflow: auto; overscroll-behavior: contain; padding: 0 8px 24px 0; }
+}
+
+.stage { position: relative; }
+.photo { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--room-2); }
+#julbord-svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
+.dish { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.dish .hit { fill: transparent; }
+/* Rätten man pekar på lyfter lite från bordet. Den utskurna rätten syns direkt (ingen toning),
+   lyfter långsamt och sjunker tillbaka innan den döljs igen; skuggan under tonas fram. */
+.lifts { position: absolute; inset: 0; pointer-events: none; }
+.lift, .shade { position: absolute; display: block; max-width: none; }
+.lift { opacity: 0; transform-origin: 50% 62%; transition: transform .5s ease, opacity 0s linear .5s; will-change: transform; }
+.lift.up { opacity: 1; transform: translateY(-5px) scale(1.03); transition: transform .5s ease, opacity 0s; }
+.shade { opacity: 0; transition: opacity .5s ease, transform .5s ease; will-change: opacity, transform; }
+.shade.up { opacity: 1; transform: translateY(5px); }
+.glow { pointer-events: none; animation: flicker 2.6s ease-in-out infinite; }
+@keyframes flicker {
+  0%, 100% { opacity: .8; }
+  22% { opacity: .6; }
+  41% { opacity: .95; }
+  63% { opacity: .7; }
+  81% { opacity: 1; }
+}
+.tag {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: 3px 12px 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--cream);
+  color: var(--ink);
+  font-style: italic;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.tag.show { opacity: 1; }
+
+/* Korten: krämvita som bordskorten på löparen */
+.card { position: relative; background: var(--cream); color: var(--ink); border-radius: 4px; box-shadow: 0 3px 10px rgba(0, 0, 0, .5); color-scheme: light; }
+.card::before { content: ""; position: absolute; inset: 7px; z-index: 4; border: 1px solid var(--line); border-radius: 2px; pointer-events: none; }
+.card a { color: var(--red); }
+.card :focus-visible { outline-color: var(--red); }
+
+/* Menyn */
+.overview { padding: 26px 30px 30px; }
+.overview h2 { margin: 0; font-weight: 500; font-style: italic; font-size: 2rem; line-height: 1.2; }
+.course { margin-top: 14px; }
+.course h3 { margin: 0 0 2px; font-weight: 500; font-style: italic; font-size: 1.3rem; color: var(--soft); }
+.dish-list { list-style: none; margin: 0; padding: 0; }
+.dish-list li { padding: 2px 0; }
+.dish-link:hover { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+.exp { color: var(--soft); font-style: italic; }
+.plan, .special { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.plan > p, .special > p { margin: 6px 0 10px; }
+.when { font-weight: 600; }
+.plan-link { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.card .plan-link { color: inherit; }
+.plan-link:hover, .card .plan-link:hover { color: var(--red); text-decoration-color: currentColor; }
+.special h3 { margin: 16px 0 4px; font-weight: 500; font-style: italic; font-size: 1.3rem; color: var(--soft); }
+.special-list { margin: 0; padding-left: 20px; }
+.special-list li { margin: 0 0 7px; }
+.special-list b { font-weight: 600; }
+
+/* Receptet */
+.r-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px 12px;
+  background: var(--room);
+  color: var(--gold);
+  font-style: italic;
+  font-size: 1.1rem;
+}
+.btn { flex: none; padding: 3px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--cream-hi); color: var(--ink); font-size: 1.05rem; }
+.btn:hover { border-color: var(--ink); }
+.r-bar .btn { background: transparent; color: var(--on-dark); border-color: rgba(241, 230, 210, .38); font-style: normal; }
+.r-bar .btn:hover { border-color: var(--on-dark); }
+.r-card { padding: 22px 30px 30px; }
+.r-art { margin: 0; border-radius: 3px; overflow: hidden; background: var(--room); }
+.r-art svg { display: block; width: 100%; height: auto; }
+.r-title { margin: 18px 0 8px; font-weight: 500; font-style: italic; font-size: clamp(1.9rem, 3vw, 2.4rem); line-height: 1.1; text-wrap: balance; outline: none; }
+.r-lead { margin: 0 0 12px; font-size: 1.2rem; }
+.r-meta { margin: 0 0 12px; color: var(--soft); }
+.r-note { margin: 0 0 6px; }
+.r-note b { font-weight: 600; }
+.shop { margin: 10px 0 0; }
+.shop summary { width: fit-content; color: var(--red); cursor: pointer; }
+.shop-body { margin-top: 8px; padding: 6px 16px 14px; border: 1px solid var(--rule); border-radius: 6px; background: var(--cream-hi); font-size: 1.05rem; }
+.shop-body h4 { margin: 10px 0 0; font-weight: 600; font-size: 1.05rem; }
+.shop-body ul { margin: 0; padding-left: 20px; }
+.shop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.copied { color: var(--soft); }
+
+.parts-h { margin: 28px 0 4px; font-weight: 500; font-style: italic; font-size: 1.5rem; line-height: 1.2; }
+.parts { border-bottom: 1px solid var(--rule); }
+.part { border-top: 1px solid var(--rule); scroll-margin-top: 64px; }
+.part > summary { display: flex; align-items: baseline; gap: 10px; padding: 11px 2px; list-style: none; cursor: pointer; }
+.part > summary::-webkit-details-marker { display: none; }
+.p-name { font-size: 1.35rem; line-height: 1.25; }
+@media (hover: hover) { .part > summary:hover .p-name { color: var(--red); } }
+.p-time { color: var(--soft); font-size: 1.05rem; white-space: nowrap; }
+.p-done { color: var(--soft); }
+.part:not(.done) .p-done { display: none; }
+.part.done .p-name { color: var(--soft); }
+.p-chev { flex: none; align-self: center; width: 14px; height: 14px; margin-left: auto; color: var(--soft); transition: transform .2s; }
+.part[open] .p-chev { transform: rotate(180deg); }
+.p-body { padding: 2px 0 20px; }
+.part[open] .p-body { animation: part-in .2s ease-out; }
+@keyframes part-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.next-part { margin-top: 4px; }
+.ing-box { margin: 0 0 12px; padding: 8px 14px 9px; border-radius: 6px; background: var(--tint); }
+.ing-box h4 { margin: 6px 0 0; font-weight: 400; font-style: italic; font-size: 1.05rem; color: var(--soft); }
+.ing { list-style: none; margin: 0; padding: 0; }
+.ing-row { width: 100%; display: grid; grid-template-columns: .85rem 4.7em minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 2px 0; font-size: 1.08rem; line-height: 1.38; }
+.ing-row.full { grid-template-columns: .85rem minmax(0, 1fr); }
+.box { width: .78rem; height: .78rem; border: 1px solid rgba(43, 32, 24, .45); border-radius: 2px; background: rgba(255, 255, 255, .55); }
+.ing-row[aria-pressed="true"] .box {
+  border-color: var(--ink);
+  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 90% no-repeat;
+}
+.ing-row[aria-pressed="true"] > span:not(.box) { text-decoration: line-through; opacity: .5; }
+
+.steps { list-style: none; margin: 0; padding: 0; }
+.step { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 6px; align-items: baseline; margin: 0 0 10px; }
+.step-check { color: var(--red); line-height: inherit; }
+.step-check:hover .no { text-decoration: underline; text-underline-offset: 3px; }
+.step-check .ok { display: none; }
+.step-check[aria-pressed="true"] .no { display: none; }
+.step-check[aria-pressed="true"] .ok { display: inline; color: var(--soft); }
+.step-text { margin: 0; }
+.step.done .step-text { opacity: .45; }
+.step.key { font-size: 1.27rem; line-height: 1.45; margin-bottom: 14px; }
+.timer { color: var(--red); text-decoration: underline dotted; text-underline-offset: 4px; white-space: nowrap; border-radius: 3px; }
+.timer svg { width: .78em; height: .78em; margin: 0 3px 0 1px; vertical-align: -.04em; }
+.timer:hover, .timer.running { background: var(--red-wash); }
+.timer.running { text-decoration-style: solid; }
+
+.r-tips { margin-top: 30px; }
+.r-tips h3 { margin: 0 0 6px; font-weight: 500; font-style: italic; font-size: 1.5rem; }
+.r-tips ul { margin: 0; padding-left: 20px; }
+.r-tips li + li { margin-top: 6px; }
+.r-credit { margin: 22px 0 0; color: var(--soft); font-size: 1.05rem; }
+.r-nav { display: flex; justify-content: space-between; gap: 18px; margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.nav-link { color: var(--red); }
+.nav-link.next { margin-left: auto; text-align: right; }
+.nav-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Timrar */
+.timers { position: fixed; left: 50%; bottom: 12px; z-index: 60; transform: translateX(-50%); display: grid; gap: 6px; width: min(400px, calc(100% - 24px)); pointer-events: none; }
+.timer-card {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid #5b4430;
+  border-radius: 6px;
+  background: #221811;
+  color: var(--on-dark);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .5);
+  font-size: 1.02rem;
+  line-height: 1.25;
+  pointer-events: auto;
+}
+.t-label small { display: block; color: var(--on-dark-soft); font-size: .9rem; }
+.t-time { font-size: 1.5rem; font-variant-numeric: tabular-nums lining-nums; line-height: 1; }
+.t-x { width: 2.1rem; height: 2.1rem; border-radius: 4px; background: rgba(255, 255, 255, .1); color: var(--on-dark); font-size: 1.3rem; text-align: center; }
+.timer-card.done { background: var(--red); border-color: #b0404a; }
+
+/* Receptet i mobilen */
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--room);
+  color: var(--on-dark);
+}
+.sheet::backdrop { background: rgba(10, 7, 5, .6); }
+.sheet[open] { animation: sheet-in .25s ease-out; }
+.sheet .recipe { max-width: 680px; margin: 0 auto; padding: 0 10px 90px; }
+.sheet .r-bar { padding: 10px 6px 12px; }
+@keyframes sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.foot { max-width: 1240px; margin: 0 auto; padding: 0 20px 40px; color: var(--on-dark-soft); }
+.foot p { margin: 0; }
+
+@media (max-width: 600px) {
+  .overview { padding: 22px 22px 26px; }
+  .r-card { padding: 18px 20px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow, .sheet[open], .part[open] .p-body { animation: none; }
+  .tag, .p-chev { transition: none; }
+  .lift, .lift.up, .shade { transition: none; }
+  .lift.up, .shade.up { transform: none; }
+}
+
+</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="kicker">Lucka 23</p>
+  <h1>Ett veganskt julbord</h1>
+  <p class="dek">Allt är veganskt, även sillen och skinkan. Tryck på en rätt för att se receptet.</p>
+  <p class="mast-links"><a class="to-menu" href="#meny">Visa menyn som lista</a><a href="#svart-att-hitta">Svårt att få tag på</a></p>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Julbordet">
+<img class="photo" src="julbord-1280.webp" srcset="julbord-800.webp 800w, julbord-1280.webp 1280w" sizes="(min-width: 1000px) 600px, calc(100vw - 40px)" width="1280" height="3840" alt="Hela julbordet fotograferat ovanifrån i levande ljus." fetchpriority="high">
+<div class="lifts" aria-hidden="true"><img class="shade" data-id="inlagd-sill" data-src="skugga/inlagd-sill.webp" alt="" style="left:7.812%;top:7.240%;width:23.906%;height:7.187%"><img class="lift" data-id="inlagd-sill" data-src="lyft/inlagd-sill.webp" alt="" style="left:9.609%;top:7.839%;width:20.312%;height:5.990%"><img class="shade" data-id="senapssill" data-src="skugga/senapssill.webp" alt="" style="left:39.062%;top:7.630%;width:21.953%;height:6.510%"><img class="lift" data-id="senapssill" data-src="lyft/senapssill.webp" alt="" style="left:40.859%;top:8.229%;width:18.359%;height:5.312%"><img class="shade" data-id="gloggsill" data-src="skugga/gloggsill.webp" alt="" style="left:68.750%;top:7.474%;width:23.047%;height:6.719%"><img class="lift" data-id="gloggsill" data-src="lyft/gloggsill.webp" alt="" style="left:70.547%;top:8.073%;width:19.453%;height:5.521%"><img class="shade" data-id="gravad-morot" data-src="skugga/gravad-morot.webp" alt="" style="left:8.281%;top:14.297%;width:38.750%;height:6.615%"><img class="lift" data-id="gravad-morot" data-src="lyft/gravad-morot.webp" alt="" style="left:10.078%;top:14.896%;width:35.156%;height:5.417%"><img class="shade" data-id="agghalvor" data-src="skugga/agghalvor.webp" alt="" style="left:58.125%;top:13.698%;width:32.266%;height:7.812%"><img class="lift" data-id="agghalvor" data-src="lyft/agghalvor.webp" alt="" style="left:59.922%;top:14.297%;width:28.672%;height:6.615%"><img class="shade" data-id="toast-skagen" data-src="skugga/toast-skagen.webp" alt="" style="left:5.859%;top:20.521%;width:39.922%;height:6.562%"><img class="lift" data-id="toast-skagen" data-src="lyft/toast-skagen.webp" alt="" style="left:7.656%;top:21.120%;width:36.328%;height:5.365%"><img class="shade" data-id="mandelpotatis" data-src="skugga/mandelpotatis.webp" alt="" style="left:62.266%;top:19.974%;width:24.453%;height:6.927%"><img class="lift" data-id="mandelpotatis" data-src="lyft/mandelpotatis.webp" alt="" style="left:64.062%;top:20.573%;width:20.859%;height:5.729%"><img class="shade" data-id="julsenap" data-src="skugga/julsenap.webp" alt="" style="left:78.672%;top:26.484%;width:19.922%;height:7.760%"><img class="lift" data-id="julsenap" data-src="lyft/julsenap.webp" alt="" style="left:80.469%;top:27.083%;width:16.328%;height:6.562%"><img class="shade" data-id="julskinka" data-src="skugga/julskinka.webp" alt="" style="left:24.766%;top:27.917%;width:49.297%;height:9.766%"><img class="lift" data-id="julskinka" data-src="lyft/julskinka.webp" alt="" style="left:26.562%;top:28.516%;width:45.703%;height:8.568%"><img class="shade" data-id="faux-gras" data-src="skugga/faux-gras.webp" alt="" style="left:9.688%;top:36.719%;width:37.734%;height:6.224%"><img class="lift" data-id="faux-gras" data-src="lyft/faux-gras.webp" alt="" style="left:11.484%;top:37.318%;width:34.141%;height:5.026%"><img class="shade" data-id="rodbetssallad" data-src="skugga/rodbetssallad.webp" alt="" style="left:61.641%;top:35.885%;width:23.281%;height:6.615%"><img class="lift" data-id="rodbetssallad" data-src="lyft/rodbetssallad.webp" alt="" style="left:63.438%;top:36.484%;width:19.688%;height:5.417%"><img class="shade" data-id="janssons" data-src="skugga/janssons.webp" alt="" style="left:3.672%;top:45.521%;width:44.062%;height:7.995%"><img class="lift" data-id="janssons" data-src="lyft/janssons.webp" alt="" style="left:5.469%;top:46.120%;width:40.469%;height:6.797%"><img class="shade" data-id="kottbullar" data-src="skugga/kottbullar.webp" alt="" style="left:48.047%;top:45.182%;width:46.875%;height:10.000%"><img class="lift" data-id="kottbullar" data-src="lyft/kottbullar.webp" alt="" style="left:50.078%;top:45.859%;width:42.812%;height:8.646%"><img class="shade" data-id="prinskorv" data-src="skugga/prinskorv.webp" alt="" style="left:5.234%;top:53.958%;width:31.016%;height:5.547%"><img class="lift" data-id="prinskorv" data-src="lyft/prinskorv.webp" alt="" style="left:7.031%;top:54.557%;width:27.422%;height:4.349%"><img class="shade" data-id="wellington" data-src="skugga/wellington.webp" alt="" style="left:44.922%;top:53.724%;width:50.859%;height:6.250%"><img class="lift" data-id="wellington" data-src="lyft/wellington.webp" alt="" style="left:46.719%;top:54.323%;width:47.266%;height:5.052%"><img class="shade" data-id="rodkal" data-src="skugga/rodkal.webp" alt="" style="left:3.516%;top:59.089%;width:23.359%;height:6.771%"><img class="lift" data-id="rodkal" data-src="lyft/rodkal.webp" alt="" style="left:5.312%;top:59.688%;width:19.766%;height:5.573%"><img class="shade" data-id="langkal" data-src="skugga/langkal.webp" alt="" style="left:27.891%;top:59.297%;width:23.047%;height:6.745%"><img class="lift" data-id="langkal" data-src="lyft/langkal.webp" alt="" style="left:29.688%;top:59.896%;width:19.453%;height:5.547%"><img class="shade" data-id="dopp-i-grytan" data-src="skugga/dopp-i-grytan.webp" alt="" style="left:52.031%;top:58.438%;width:44.766%;height:8.438%"><img class="lift" data-id="dopp-i-grytan" data-src="lyft/dopp-i-grytan.webp" alt="" style="left:53.828%;top:59.036%;width:41.172%;height:7.240%"><img class="shade" data-id="lutfisk" data-src="skugga/lutfisk.webp" alt="" style="left:10.547%;top:65.365%;width:31.406%;height:7.760%"><img class="lift" data-id="lutfisk" data-src="lyft/lutfisk.webp" alt="" style="left:12.344%;top:65.964%;width:27.812%;height:6.562%"><img class="shade" data-id="ris-a-la-malta" data-src="skugga/ris-a-la-malta.webp" alt="" style="left:4.062%;top:73.307%;width:28.047%;height:8.411%"><img class="lift" data-id="ris-a-la-malta" data-src="lyft/ris-a-la-malta.webp" alt="" style="left:5.859%;top:73.906%;width:24.453%;height:7.214%"><img class="shade" data-id="adelost" data-src="skugga/adelost.webp" alt="" style="left:56.563%;top:74.714%;width:36.875%;height:7.474%"><img class="lift" data-id="adelost" data-src="lyft/adelost.webp" alt="" style="left:58.359%;top:75.312%;width:33.281%;height:6.276%"><img class="shade" data-id="marsipan" data-src="skugga/marsipan.webp" alt="" style="left:30.938%;top:75.260%;width:24.688%;height:6.641%"><img class="lift" data-id="marsipan" data-src="lyft/marsipan.webp" alt="" style="left:32.734%;top:75.859%;width:21.094%;height:5.443%"><img class="shade" data-id="knack" data-src="skugga/knack.webp" alt="" style="left:4.375%;top:81.458%;width:29.688%;height:5.781%"><img class="lift" data-id="knack" data-src="lyft/knack.webp" alt="" style="left:6.172%;top:82.057%;width:26.094%;height:4.583%"><img class="shade" data-id="ischoklad" data-src="skugga/ischoklad.webp" alt="" style="left:62.734%;top:81.380%;width:28.984%;height:5.859%"><img class="lift" data-id="ischoklad" data-src="lyft/ischoklad.webp" alt="" style="left:64.531%;top:81.979%;width:25.391%;height:4.661%"><img class="shade" data-id="julmusttryffel" data-src="skugga/julmusttryffel.webp" alt="" style="left:37.031%;top:81.510%;width:22.891%;height:5.755%"><img class="lift" data-id="julmusttryffel" data-src="lyft/julmusttryffel.webp" alt="" style="left:38.828%;top:82.109%;width:19.297%;height:4.557%"><img class="shade" data-id="aggtoddy" data-src="skugga/aggtoddy.webp" alt="" style="left:64.688%;top:87.578%;width:27.109%;height:8.516%"><img class="lift" data-id="aggtoddy" data-src="lyft/aggtoddy.webp" alt="" style="left:66.484%;top:88.177%;width:23.516%;height:7.318%"><img class="shade" data-id="glogg" data-src="skugga/glogg.webp" alt="" style="left:10.938%;top:88.542%;width:41.016%;height:8.672%"><img class="lift" data-id="glogg" data-src="lyft/glogg.webp" alt="" style="left:12.734%;top:89.141%;width:37.422%;height:7.474%"></div>
+<svg id="julbord-svg" viewBox="0 0 1280 3840" xmlns="http://www.w3.org/2000/svg" data-cards='[[447,236,379,80],[475,1008,327,77],[479,1620,326,82],[340,2767,600,80],[428,3326,423,78]]'>
+<defs>
+<radialGradient id="jb-flame"><stop offset="0" stop-color="#ffd896" stop-opacity=".55"/><stop offset=".3" stop-color="#ffb35c" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+</defs>
+<g aria-hidden="true"><circle class="glow" cx="134" cy="40" r="130" fill="url(#jb-flame)"/><circle class="glow" cx="1135" cy="36" r="130" fill="url(#jb-flame)"/><circle class="glow" cx="673" cy="798" r="130" fill="url(#jb-flame)"/><circle class="glow" cx="203" cy="1085" r="130" fill="url(#jb-flame)"/><circle class="glow" cx="524" cy="2076" r="130" fill="url(#jb-flame)"/><circle class="glow" cx="712" cy="2546" r="130" fill="url(#jb-flame)"/><circle class="glow" cx="753" cy="3464" r="130" fill="url(#jb-flame)"/></g>
+<g class="dish" data-id="inlagd-sill" data-box="111 307 266 233"><rect class="hit" x="105" y="301" width="278" height="245" rx="26"/></g><g class="dish" data-id="senapssill" data-box="516 316 264 224"><rect class="hit" x="510" y="310" width="276" height="236" rx="26"/></g><g class="dish" data-id="gloggsill" data-box="922 316 264 224"><rect class="hit" x="916" y="310" width="276" height="236" rx="26"/></g><g class="dish" data-id="gravad-morot" data-box="132 569 461 219"><rect class="hit" x="126" y="563" width="473" height="231" rx="26"/></g><g class="dish" data-id="agghalvor" data-box="766 531 384 287"><rect class="hit" x="760" y="525" width="396" height="299" rx="26"/></g><g class="dish" data-id="toast-skagen" data-box="96 807 463 213"><rect class="hit" x="90" y="801" width="475" height="225" rx="26"/></g><g class="dish" data-id="mandelpotatis" data-box="821 784 281 234"><rect class="hit" x="815" y="778" width="293" height="246" rx="26"/></g><g class="dish" data-id="julsenap" data-box="1028 1075 218 213"><rect class="hit" x="1022" y="1069" width="230" height="225" rx="26"/></g><g class="dish" data-id="julskinka" data-box="329 1104 631 317"><rect class="hit" x="323" y="1098" width="643" height="329" rx="26"/></g><g class="dish" data-id="faux-gras" data-box="149 1416 437 213"><rect class="hit" x="143" y="1410" width="449" height="225" rx="26"/></g><g class="dish" data-id="rodbetssallad" data-box="811 1393 272 231"><rect class="hit" x="805" y="1387" width="284" height="243" rx="26"/></g><g class="dish" data-id="janssons" data-box="83 1721 503 311"><rect class="hit" x="77" y="1715" width="515" height="323" rx="26"/></g><g class="dish" data-id="kottbullar" data-box="640 1753 550 329"><rect class="hit" x="634" y="1747" width="562" height="341" rx="26"/></g><g class="dish" data-id="prinskorv" data-box="92 2076 358 190"><rect class="hit" x="86" y="2070" width="370" height="202" rx="26"/></g><g class="dish" data-id="wellington" data-box="589 2062 608 211"><rect class="hit" x="583" y="2056" width="620" height="223" rx="26"/></g><g class="dish" data-id="rodkal" data-box="70 2274 281 238"><rect class="hit" x="64" y="2268" width="293" height="250" rx="26"/></g><g class="dish" data-id="dopp-i-grytan" data-box="693 2237 531 307"><rect class="hit" x="687" y="2231" width="543" height="319" rx="26"/></g><g class="dish" data-id="langkal" data-box="373 2280 281 238"><rect class="hit" x="367" y="2274" width="293" height="250" rx="26"/></g><g class="dish" data-id="lutfisk" data-box="190 2531 333 243"><rect class="hit" x="184" y="2525" width="345" height="255" rx="26"/></g><g class="dish" data-id="ris-a-la-malta" data-box="64 2827 355 303"><rect class="hit" x="58" y="2821" width="367" height="315" rx="26"/></g><g class="dish" data-id="marsipan" data-box="422 2912 282 205"><rect class="hit" x="416" y="2906" width="294" height="217" rx="26"/></g><g class="dish" data-id="adelost" data-box="742 2892 452 234"><rect class="hit" x="736" y="2886" width="464" height="246" rx="26"/></g><g class="dish" data-id="knack" data-box="81 3128 337 200"><rect class="hit" x="75" y="3122" width="349" height="212" rx="26"/></g><g class="dish" data-id="julmusttryffel" data-box="489 3141 269 196"><rect class="hit" x="483" y="3135" width="281" height="208" rx="26"/></g><g class="dish" data-id="ischoklad" data-box="828 3128 337 200"><rect class="hit" x="822" y="3122" width="349" height="212" rx="26"/></g><g class="dish" data-id="glogg" data-box="171 3411 479 285"><rect class="hit" x="165" y="3405" width="491" height="297" rx="26"/></g><g class="dish" data-id="aggtoddy" data-box="862 3380 309 286"><rect class="hit" x="856" y="3374" width="321" height="298" rx="26"/></g>
+</svg>
+    <div class="tag" id="jb-tag" aria-hidden="true"></div>
+  </section>
+
+  <aside class="panel" id="jb-panel" aria-label="Menyn och recepten">
+    <div class="overview card" id="meny"></div>
+    <article class="recipe" id="jb-recipe" hidden></article>
+  </aside>
+</main>
+
+<dialog class="sheet" id="jb-sheet" aria-label="Recept">
+  <article class="recipe" id="jb-sheet-body"></article>
+</dialog>
+
+<div class="timers" id="jb-timers" aria-live="polite"></div>
+
+<footer class="foot">
+  <p>Lucka 23 i Jonas julkalender 2026.</p>
+</footer>
+
+<script>
+/* Recepten till lucka 23: ett veganskt julbord.
+   Varje recept är uppdelat i delar med egna ingredienser och steg.
+   key: true = ett huvudsteg, som visas större. Stegens title används bara
+   för timern och skärmläsare. short = namnet i bestämd form, till planeringen. */
+
+const COURSES = [
+  { id: "sill", name: "Sill och fisk" },
+  { id: "kallskuret", name: "Kallskuret" },
+  { id: "varmt", name: "Varmrätter" },
+  { id: "dessert", name: "Dessert, godis och ost" },
+  { id: "dryck", name: "Glögg och toddy" }
+];
+
+const RECIPES = [
+  /* ---------- Sill och fisk ---------- */
+  {
+    id: "inlagd-sill",
+    name: "Inlagd sill på aubergine",
+    short: "den inlagda sillen",
+    course: "sill",
+    lead: "Vanlig inlagd sill i 1-2-3-lag, fast på aubergine. Låt lite av skalet sitta kvar på bitarna, då ser de ut som sill.",
+    serves: "8 personer på julbord",
+    time: "1 timme + 1–2 dygn i kylen",
+    level: "Lätt",
+    ahead: "Gör den 2–4 dagar innan. Den håller ungefär en vecka i kylen.",
+    aheadDays: 3,
+    parts: [
+      { name: "Lagen", time: "10 min",
+        items: ["1 dl ättiksprit (12 %)", "2 dl strösocker", "3 dl vatten", "1 tsk salt", "1 bit kombu, ca 5 × 5 cm (eller ½ noriark)", "10 kryddpepparkorn", "2 lagerblad"],
+        steps: [
+          { title: "Koka lagen", text: "Koka upp ättiksprit, socker, vatten, salt, kombu, kryddpeppar och lagerblad. Rör tills sockret har löst sig. Låt lagen svalna och ta upp kombun." }
+        ] },
+      { name: "Auberginen", time: "40 min",
+        items: ["1 stor aubergine (ca 400 g)", "1 msk salt"],
+        steps: [
+          { title: "Skala", text: "Skala auberginen i ränder på längden med en potatisskalare, så att det blir kvar smala strimmor av det mörka skalet." },
+          { title: "Skär", text: "Skär den i 1,5 cm tjocka skivor på längden och sedan i bitar som är ungefär 3 cm breda." },
+          { title: "Salta och ånga", key: true, text: "Vänd bitarna i saltet och låt dem stå i 20 minuter. Torka av dem och ånga dem i 5–6 minuter. De ska vara mjuka men inte falla isär. Låt svalna." }
+        ] },
+      { name: "I burken", time: "1–2 dygn",
+        items: ["1 liten rödlök", "1 liten morot", "1 bit färsk pepparrot (om du vill)"],
+        steps: [
+          { title: "Lägg in", text: "Skiva rödlök och morot tunt. Lägg aubergine, lök, morot och eventuellt pepparrot i lager i en ren glasburk och häll över den kalla lagen." },
+          { title: "Låt dra", text: "Ställ burken i kylen i minst ett dygn, gärna två." }
+        ] },
+      { name: "Servera",
+        items: ["dill, gräslök och nykokt potatis"],
+        steps: [
+          { title: "Servera", text: "Ta upp bitarna med lite lag och servera med dill, gräslök och potatis." }
+        ] }
+    ],
+    tips: ["Ånga inte för länge, då blir bitarna mosiga. Känn på en bit efter fem minuter.", "Kombun ger lite havssmak, men det går bra utan."]
+  },
+  {
+    id: "senapssill",
+    name: "Senapssill på kungsmussling",
+    short: "senapssillen",
+    course: "sill",
+    lead: "Foten på kungsmusslingen blir fast och lite spänstig, ungefär som sill. Såsen är en vanlig senapssås på olja.",
+    serves: "8 personer på julbord",
+    time: "40 min + minst 6 timmar",
+    level: "Lätt",
+    ahead: "Gör den 1–3 dagar innan.",
+    aheadDays: 2,
+    parts: [
+      { name: "Lagen", time: "10 min",
+        items: ["½ dl ättiksprit (12 %)", "1 dl strösocker", "1½ dl vatten", "1 tsk salt", "1 bit kombu, ca 5 × 5 cm (om du vill)"],
+        steps: [
+          { title: "Koka lagen", text: "Koka upp ättiksprit, socker, vatten, salt och kombu. Låt svalna och ta upp kombun." }
+        ] },
+      { name: "Svampen", time: "15 min + 4 timmar",
+        items: ["400 g kungsmussling"],
+        steps: [
+          { title: "Skär svampen", text: "Skär foten på svampen i 1 cm tjocka skivor. Hattarna kan också skivas och följa med." },
+          { title: "Förväll", text: "Lägg svampen i kokande vatten i 2 minuter. Häll av och låt den rinna av ordentligt." },
+          { title: "Marinera", text: "Lägg svampen i den kalla lagen i minst 4 timmar, gärna över natten." }
+        ] },
+      { name: "Senapssåsen", time: "10 min",
+        items: ["3 msk söt, grov senap (till exempel skånsk)", "1 msk dijonsenap", "2 msk strösocker", "1 msk av lagen", "1 dl rapsolja", "½ dl havrefraiche (om du vill ha den krämigare)", "1 dl finhackad dill", "salt och vitpeppar"],
+        steps: [
+          { title: "Vispa såsen", key: true, text: "Vispa ihop senap, socker, 1 msk av lagen, salt och peppar. Häll i oljan i en tunn stråle medan du vispar, så att såsen tjocknar. Rör ner havrefraiche och dill." }
+        ] },
+      { name: "Blanda", time: "2 timmar",
+        steps: [
+          { title: "Blanda", text: "Låt svampen rinna av och vänd ner den i såsen. Låt stå kallt i minst 2 timmar." }
+        ] }
+    ],
+    tips: ["Om såsen skär sig: vispa ner den lite i taget i en ny matsked senap."]
+  },
+  {
+    id: "gloggsill",
+    name: "Glöggsill",
+    short: "glöggsillen",
+    course: "sill",
+    lead: "Auberginen får ligga i glögg och blir rosa. Russin och mandel på toppen.",
+    serves: "8 personer på julbord",
+    time: "1 timme + 1–2 dygn",
+    level: "Lätt",
+    ahead: "Gör den 2–4 dagar innan.",
+    aheadDays: 3,
+    parts: [
+      { name: "Glögglagen", time: "15 min",
+        items: ["3 dl glögg, gärna vegansk vinglögg eller alkoholfri", "½ dl ättiksprit (12 %)", "½ dl strösocker (mindre om glöggen är söt)", "½ tsk salt", "1 kanelstång", "3 kryddnejlikor", "5 kardemummakärnor, lätt krossade", "skalet av ½ apelsin, i strimlor", "1 lagerblad"],
+        steps: [
+          { title: "Koka lagen", text: "Koka upp glögg, ättiksprit, socker, salt, kryddor och apelsinskal. Låt sjuda i 5 minuter och sedan svalna." }
+        ] },
+      { name: "Auberginen", time: "40 min",
+        items: ["1 stor aubergine (ca 400 g)", "1 msk salt"],
+        steps: [
+          { title: "Salta och ånga", key: true, text: "Skala auberginen i ränder och skär den i 1,5 cm tjocka bitar. Vänd bitarna i saltet och låt dem stå i 20 minuter. Torka av dem och ånga dem i 5–6 minuter. Låt svalna." }
+        ] },
+      { name: "I burken", time: "1–2 dygn",
+        items: ["½ rödlök", "½ dl russin"],
+        steps: [
+          { title: "Lägg in", text: "Skiva rödlöken tunt. Lägg aubergine, lök och russin i lager i en ren glasburk och häll över lagen med kryddorna." },
+          { title: "Låt dra", text: "Låt stå i kylen 1–2 dygn." }
+        ] },
+      { name: "Servera",
+        items: ["½ dl skållad mandel", "rivet apelsinskal"],
+        steps: [
+          { title: "Servera", text: "Ta upp bitarna med lite lag och strö över hackad mandel och rivet apelsinskal." }
+        ] }
+    ],
+    tips: ["Med alkoholfri glögg behövs mindre socker. Den är oftast sötare."]
+  },
+  {
+    id: "gravad-morot",
+    name: "Gravad morot med hovmästarsås",
+    short: "den gravade moroten",
+    course: "sill",
+    lead: "Morötterna bakas i salt, får ligga två dygn i en lag och skivas sedan tunt som lax. Hovmästarsåsen görs på olja, så den är redan vegansk.",
+    serves: "8 personer på julbord",
+    time: "1½ timme + 2 dygn",
+    level: "Medel",
+    ahead: "Gör den 2–3 dagar innan. Skiva den samma dag som du serverar.",
+    aheadDays: 3,
+    parts: [
+      { name: "Saltbaka", time: "1½ timme",
+        items: ["6 stora, tjocka morötter (ca 800 g)", "3 dl grovt salt"],
+        steps: [
+          { title: "Saltbaka", key: true, text: "Sätt ugnen på 200 °C. Skrubba morötterna men skala dem inte. Lägg dem på grovsaltet i en ugnsform och baka i 60–75 minuter, tills en kniv går lätt in." },
+          { title: "Skala", text: "Låt morötterna svalna och dra av skalet, det lossnar lätt. Dela dem på längden." }
+        ] },
+      { name: "Grava", time: "2 dygn",
+        items: ["1 dl hett vatten", "2 msk ättiksprit (12 %)", "3 msk strösocker", "1 tsk salt", "1 tsk rökarom (liquid smoke) eller rökt paprikapulver", "1 noriark, smulat", "1 msk senapsfrön, lätt krossade", "1 tsk vitpepparkorn, krossade", "2 lagerblad", "1 dl hackad dill", "1 msk rapsolja"],
+        steps: [
+          { title: "Gör lagen", text: "Rör ut ättiksprit, socker och salt i det heta vattnet. Blanda i resten av ingredienserna." },
+          { title: "Grava", text: "Lägg morötterna i en tät påse eller burk och häll över lagen. Låt dem ligga i kylen i 2 dygn och vänd påsen då och då." }
+        ] },
+      { name: "Hovmästarsåsen", time: "10 min",
+        items: ["2 msk söt senap (till exempel skånsk)", "1 msk dijonsenap", "2 msk strösocker", "1 msk vitvinsvinäger", "1 dl rapsolja", "1 dl finhackad dill", "salt och vitpeppar"],
+        steps: [
+          { title: "Vispa såsen", text: "Vispa ihop senap, socker, vinäger, salt och peppar. Häll i oljan i en tunn stråle medan du vispar, tills såsen är tjock. Rör ner dillen." }
+        ] },
+      { name: "Skiva", time: "15 min",
+        items: ["dill, citronklyftor och flingsalt"],
+        steps: [
+          { title: "Skiva", key: true, text: "Torka av morötterna och skär dem i 1–2 mm tunna skivor på längden, med vass kniv, osthyvel eller mandolin. Lägg upp skivorna lite omlott, med dill, citron och flingsalt, och ställ såsen bredvid." }
+        ] }
+    ],
+    tips: ["Ju tjockare morötter, desto mer liknar skivorna lax.", "Har du en rökpistol kan du röka skivorna under ett lock i några minuter."],
+    credits: [{ label: "Gustav Johansson, Jävligt Gott (Vegansk husmanskost)", url: "https://javligtgott.se" }]
+  },
+  {
+    id: "agghalvor",
+    name: "Ägghalvor med hemgjord löjrom",
+    short: "ägghalvorna",
+    course: "sill",
+    lead: "Det pilligaste receptet på bordet. Vitan är silkestofu som får stelna i en äggform, gulan smakar ägg tack vare svart salt, och löjrommen droppar du själv.",
+    serves: "12 ägghalvor",
+    time: "1½ timme + 1 timme i kylen",
+    level: "Avancerad",
+    ahead: "Vitor, gula och löjrom kan göras dagen innan. Fyll äggen samma dag.",
+    aheadDays: 1,
+    tools: ["silikonform för halva ägg", "pipett eller liten spruta", "ett högt glas", "en fin sil"],
+    parts: [
+      { name: "Börja med oljan", time: "1 timme i frysen",
+        items: ["3–4 dl neutral olja"],
+        steps: [
+          { title: "Kyl oljan", text: "Häll oljan i ett högt glas och ställ det i frysen i minst 1 timme. Den ska vara iskall när du gör löjrommen." }
+        ] },
+      { name: "Äggvitorna", time: "15 min + 1 timme",
+        items: ["300 g silkestofu, fast sort", "1 dl osötad sojadryck", "2 tsk agarpulver", "1 tsk majsstärkelse", "½ tsk svart salt (kala namak)"],
+        steps: [
+          { title: "Koka vitan", text: "Mixa tofu, sojadryck, agar, majsstärkelse och svart salt helt slätt. Koka upp under omrörning och låt koka i 1–2 minuter. Agar måste koka för att stelna." },
+          { title: "Gjut äggen", key: true, text: "Häll smeten i formen och släta till ytan. Låt stelna i kylen i minst 1 timme." }
+        ] },
+      { name: "Äggulan", time: "10 min",
+        items: ["150 g ackee på burk, avrunnen (eller 150 g kokta kikärtor och ¼ tsk gurkmeja)", "2 msk vegansk majonnäs", "1 tsk dijonsenap", "¼ tsk svart salt (kala namak)", "vitpeppar"],
+        steps: [
+          { title: "Mixa gulan", text: "Mixa ackee, majonnäs, senap, svart salt och lite vitpeppar slätt. Ställ kallt." }
+        ] },
+      { name: "Löjrommen", time: "30 min",
+        items: ["1½ dl morotsjuice", "½ dl vatten", "1 bit kombu, ca 5 × 5 cm", "1 krm saffran", "½ tsk salt", "1 tsk agarpulver"],
+        steps: [
+          { title: "Koka rommen", text: "Koka upp morotsjuice, vatten och kombu och låt dra på svag värme i 10 minuter. Ta upp kombun. Rör ner saffran, salt och agar och koka i 1–2 minuter. Låt svalna till ungefär 50 °C." },
+          { title: "Droppa pärlor", key: true, text: "Droppa vätskan i den kalla oljan med en pipett eller spruta, från några centimeters höjd. Dropparna stelnar till pärlor på vägen ner. Om vätskan börjar stelna i kastrullen, värm den lite igen." },
+          { title: "Skölj", text: "Häll av i en fin sil och skölj pärlorna försiktigt i kallt vatten." }
+        ] },
+      { name: "Fyll äggen", time: "10 min",
+        items: ["dill eller gräslök"],
+        steps: [
+          { title: "Fyll", text: "Tryck ur äggvitorna och gröp ur en liten grop i den platta sidan. Spritsa i gulan, lägg lite löjrom på varje halva och toppa med dill." }
+        ] }
+    ],
+    tips: ["Blir pärlorna platta eller får de svans är oljan inte tillräckligt kall.", "Löjrommen håller 3–4 dagar i kylen i lite saltat vatten. Den passar också på toast Skagen.", "Svart salt (kala namak) finns i indiska butiker."],
+    credits: [{ label: "School Night Vegan, Vegan Boiled Eggs", url: "https://schoolnightvegan.com/home/vegan-boiled-eggs/" }]
+  },
+  {
+    id: "toast-skagen",
+    name: "Toast Skagen på palmhjärtan",
+    short: "skagenröran",
+    dish: "toast Skagen",
+    course: "sill",
+    lead: "Palmhjärtan i stället för räkor. De flagar sig nästan som krabba.",
+    serves: "8 toasts",
+    time: "30 min + 30 min i kylen",
+    level: "Lätt",
+    ahead: "Röran kan göras dagen innan. Stek bröden precis innan ni äter.",
+    aheadDays: 1,
+    parts: [
+      { name: "Röran", time: "10 min + 30 min",
+        items: ["1 burk palmhjärtan (ca 400 g, avrunnen ca 220 g)", "1 dl finhackad fänkål", "½ liten rödlök, mycket finhackad", "1½ dl vegansk majonnäs", "½ dl havrefraiche", "1 tsk dijonsenap", "½ dl finhackad dill", "1 msk citronsaft och lite rivet citronskal", "½ noriark, smulat mycket fint", "salt och vitpeppar"],
+        steps: [
+          { title: "Flaka", text: "Låt palmhjärtana rinna av och dra isär dem i flagor med en gaffel." },
+          { title: "Rör ihop", text: "Blanda majonnäs, havrefraiche, senap, citronsaft, citronskal och nori. Vänd ner palmhjärtan, fänkål, rödlök och dill. Smaka av med salt och vitpeppar och låt stå kallt i 30 minuter." }
+        ] },
+      { name: "Toasten", time: "10 min",
+        items: ["4 skivor vegansk formfranska eller briochebröd", "2 msk vegansmör"],
+        steps: [
+          { title: "Stek bröden", key: true, text: "Skär bort kanterna och dela skivorna diagonalt. Stek dem gyllene i vegansmör på medelvärme." }
+        ] },
+      { name: "Lägg upp",
+        items: ["hemgjord löjrom (se ägghalvorna) eller tångkaviar", "dillkvistar", "citronklyftor"],
+        steps: [
+          { title: "Lägg upp", text: "Lägg en klick röra på varje toast och toppa med löjrom, dill och en citronklyfta." }
+        ] }
+    ],
+    tips: ["Noriflingorna ger havssmak. Börja med lite och smaka av."],
+    credits: [{ label: "Gustav Johanssons veganska toast Skagen", url: "https://sharingsweden.se/materials/recipe-gustav-johansson-vegan-toast-skagen" }]
+  },
+  {
+    id: "mandelpotatis",
+    name: "Kokt mandelpotatis med dill",
+    short: "potatisen",
+    course: "sill",
+    lead: "Potatis till sillen.",
+    serves: "8 personer på julbord",
+    time: "30 min",
+    level: "Lätt",
+    ahead: "Koka den på julafton.",
+    aheadDays: 0,
+    parts: [
+      { name: "Koka", time: "25 min",
+        items: ["1,5 kg mandelpotatis (eller annan fast potatis)", "1 msk salt per liter vatten", "några dillkronor eller dillstjälkar"],
+        steps: [
+          { title: "Skala", text: "Skala potatisen, eller skrubba den om skalet är tunt. Försök välja potatisar som är ungefär lika stora." },
+          { title: "Koka", key: true, text: "Täck med kallt vatten, salta och lägg i dillen. Koka under lock i 15–20 minuter, tills potatisen är mjuk." },
+          { title: "Ånga av", text: "Häll av vattnet och låt potatisen ånga av utan lock i 2 minuter." }
+        ] },
+      { name: "Servera",
+        items: ["2 msk vegansmör", "flingsalt och nyhackad dill"],
+        steps: [
+          { title: "Servera", text: "Vänd potatisen med vegansmör, flingsalt och dill." }
+        ] }
+    ],
+    tips: ["Mandelpotatis går lätt sönder, så låt den hellre sjuda än koka för fullt."]
+  },
+
+  /* ---------- Kallskuret ---------- */
+  {
+    id: "julskinka",
+    name: "Griljerad julskinka av seitan",
+    short: "julskinkan",
+    course: "kallskuret",
+    lead: "En skinka av seitan som görs ungefär som en vanlig julskinka: den kokas, får stå över natten och griljeras sedan. Rödbetan ger färgen. Spara spadet till dopp i grytan.",
+    serves: "10–12 personer på julbord",
+    time: "45 min + 2 timmar + en natt i kylen",
+    level: "Medel",
+    ahead: "Koka skinkan 1–2 dagar innan. Griljera dagen innan eller på julafton.",
+    aheadDays: 2,
+    tools: ["stor kastrull med ånginsats och lock", "bakplåtspapper", "folie"],
+    parts: [
+      { name: "Degen", time: "20 min",
+        groups: [
+          { name: "Torrt", items: ["300 g vetegluten (glutenmjöl)", "50 g kikärtsmjöl", "2 msk näringsjäst", "1 tsk lökpulver", "1 tsk vitlökspulver", "½ tsk malen kryddpeppar", "½ tsk vitpeppar", "1 tsk salt"] },
+          { name: "Blött", items: ["150 g kokt rödbeta", "150 g fast tofu", "1½ dl grönsaksbuljong", "2 msk rapsolja", "2 msk japansk soja", "1 msk ljus miso", "1 msk lönnsirap", "½ tsk rökarom (om du vill)"] }
+        ],
+        steps: [
+          { title: "Mixa", text: "Mixa rödbeta, tofu, buljong, olja, soja, miso, lönnsirap och rökarom slätt." },
+          { title: "Knåda", text: "Blanda de torra ingredienserna i en bunke, häll i smeten och arbeta ihop till en deg. Knåda i 3–4 minuter." },
+          { title: "Forma", text: "Forma degen till en oval skinka. Linda den hårt i bakplåtspapper och sedan i folie, och vrid åt ändarna." }
+        ] },
+      { name: "Koka", time: "2 timmar + en natt",
+        items: ["2 liter vatten", "3 grönsaksbuljongtärningar", "1 gul lök, halverad", "1 morot", "15 kryddpepparkorn", "3 lagerblad", "1 bit ingefära, skivad"],
+        steps: [
+          { title: "Ånga skinkan", key: true, text: "Ånga skinkan under lock i 90 minuter. Fyll på vatten om det behövs." },
+          { title: "Sjud", text: "Koka upp ingredienserna till spadet. Packa upp skinkan och låt den sjuda försiktigt i spadet i 30 minuter. Låt den svalna i spadet." },
+          { title: "Vila", text: "Ta upp skinkan och låt den stå i kylen över natten, då blir den fastare. Spara spadet." }
+        ] },
+      { name: "Griljera", time: "15 min",
+        items: ["3 msk söt senap (till exempel skånsk)", "1 msk dijonsenap", "1 msk farinsocker", "1 msk kikärtsspad (aquafaba)", "1 dl ströbröd"],
+        steps: [
+          { title: "Griljera", key: true, text: "Sätt ugnen på 225 °C. Torka av skinkan. Rör ihop senap, farinsocker och kikärtsspad och pensla skinkan. Strö över ströbröd och tryck lätt. Griljera mitt i ugnen i ungefär 10 minuter." },
+          { title: "Skiva", text: "Låt skinkan svalna och skär tunna skivor med en vass, tandad kniv." }
+        ] }
+    ],
+    tips: ["Vetegluten heter ibland glutenmjöl och finns i hälsokostbutiker.", "Det går också att griljera en rotselleri. Skala en stor rotselleri, pensla med olja, salta och baka den i folie på 175 °C i 1½–2 timmar, tills den är mjuk. Griljera den sedan på samma sätt."],
+    credits: [{ label: "Sebastian Schauermann (Taku-Taku) i Santa Marias julmagasin", url: "https://inte.santamariaworld.com/globalassets/foodservice/brochures/santa-maria-julmagasin-2019.pdf" }]
+  },
+  {
+    id: "faux-gras",
+    name: "Faux gras på pepparkaka",
+    short: "terrinen",
+    dish: "faux gras",
+    course: "kallskuret",
+    lead: "Vegansk foie gras på cashewnötter och kakaosmör. Gott på pepparkaka med fikonmarmelad.",
+    serves: "1 terrin, ca 20 bitar",
+    time: "40 min + blötläggning + en natt i kylen",
+    level: "Medel",
+    ahead: "Gör den 1–3 dagar innan.",
+    aheadDays: 2,
+    tools: ["kraftig mixer", "liten form, till exempel en brödform på 0,5 liter"],
+    parts: [
+      { name: "Nötterna", time: "minst 4 timmar",
+        items: ["200 g naturella cashewnötter"],
+        steps: [
+          { title: "Blötlägg", text: "Lägg cashewnötterna i vatten i minst 4 timmar, eller över natten. Har du bråttom kan du koka dem i 15 minuter." }
+        ] },
+      { name: "Svampen", time: "15 min",
+        items: ["1 schalottenlök", "100 g champinjoner", "1 msk rapsolja", "3 msk konjak (eller portvin)"],
+        steps: [
+          { title: "Fräs svampen", text: "Hacka schalottenlök och champinjoner fint och fräs dem i oljan tills de har fått färg och är torra. Häll i konjaken och låt den koka in. Låt svalna lite." }
+        ] },
+      { name: "Terrinen", time: "15 min",
+        items: ["40 g kakaosmör", "40 g smakfri kokosolja", "2 msk ljus miso", "2 msk näringsjäst", "1 msk tahini", "1 tsk tomatpuré", "1 tsk lönnsirap", "½ tsk salt", "1 krm vitpeppar", "1 krm malen kryddpeppar", "1 krm riven muskot", "½ tsk tryffelolja (om du vill)", "ca ½ dl vatten"],
+        steps: [
+          { title: "Smält fettet", text: "Smält kakaosmör och kokosolja i vattenbad eller kort i mikron." },
+          { title: "Mixa", key: true, text: "Häll av nötterna. Mixa dem med svampen, det smälta fettet och resten av ingredienserna i 3–5 minuter, tills smeten är helt slät. Späd med lite vatten om det behövs och smaka av med salt." },
+          { title: "Forma", text: "Klä formen med plastfolie, häll i smeten och släta till ytan." }
+        ] },
+      { name: "Fettlagret", time: "5 min + en natt",
+        items: ["2 msk smakfri kokosolja", "1 nypa gurkmeja"],
+        steps: [
+          { title: "Fettlager", text: "Smält kokosoljan med gurkmejan och häll ett tunt lager över terrinen." },
+          { title: "Kyl", text: "Låt stå i kylen i minst 6 timmar, gärna över natten." }
+        ] },
+      { name: "Servera",
+        items: ["pepparkakor (kolla att de är veganska)", "fikonmarmelad", "flingsalt och nymald svartpeppar"],
+        steps: [
+          { title: "Servera", text: "Skär skivor med en kniv som du doppat i varmt vatten. Lägg dem på pepparkakor med en klick fikonmarmelad, lite flingsalt och svartpeppar." }
+        ] }
+    ],
+    tips: ["Utan kakaosmör blir terrinen mjukare, mer som en pastej.", "Den håller 4–5 dagar i kylen."],
+    credits: [
+      { label: "Alexis Gauthier, Faux Gras 2.0", url: "https://chefalexisgauthier.substack.com/p/faux-gras-20" },
+      { label: "Full of Plants, The Best Vegan Foie Gras", url: "https://fullofplants.com/the-best-vegan-foie-gras/" }
+    ]
+  },
+  {
+    id: "rodbetssallad",
+    name: "Rödbetssallad med pepparrot",
+    short: "rödbetssalladen",
+    course: "kallskuret",
+    lead: "Den vanliga rödbetssalladen, med färsk pepparrot.",
+    serves: "8 personer på julbord",
+    time: "20 min + 1 timme i kylen",
+    level: "Lätt",
+    ahead: "Gör den dagen innan.",
+    aheadDays: 1,
+    parts: [
+      { name: "Salladen", time: "15 min",
+        items: ["500 g inlagda rödbetor, avrunna (spara lite lag)", "1 syrligt äpple", "½ dl finhackad saltgurka eller inlagd gurka"],
+        steps: [
+          { title: "Tärna", text: "Skär rödbetor och äpple i små tärningar, ungefär 5 mm. Hacka gurkan fint." }
+        ] },
+      { name: "Såsen", time: "5 min",
+        items: ["1½ dl vegansk majonnäs", "1 dl havrefraiche", "1–2 msk färskriven pepparrot", "1 tsk dijonsenap", "1 msk lag från rödbetorna", "salt, vitpeppar och kanske lite socker"],
+        steps: [
+          { title: "Rör ihop såsen", text: "Blanda majonnäs, havrefraiche, pepparrot, senap och rödbetslag." }
+        ] },
+      { name: "Blanda", time: "1 timme",
+        items: ["pepparrot i tunna strimlor och dill"],
+        steps: [
+          { title: "Vänd ihop", key: true, text: "Vänd ner rödbetor, äpple och gurka i såsen. Smaka av med salt, peppar och kanske lite socker." },
+          { title: "Låt dra", text: "Låt stå i kylen i minst 1 timme. Toppa med pepparrot och dill." }
+        ] }
+    ],
+    tips: ["Du kan också använda ugnsbakade rödbetor. Smaka då av med lite äppelcidervinäger i stället för lag."]
+  },
+  {
+    id: "julsenap",
+    name: "Hemgjord julsenap",
+    short: "julsenapen",
+    course: "kallskuret",
+    lead: "Grov, söt och stark. Den behöver några dagar på sig efter att den är gjord, så gör den i god tid.",
+    serves: "ca 4 dl",
+    time: "15 min + en natt + 2–3 dagar",
+    level: "Lätt",
+    ahead: "Gör den 1–3 veckor innan. Den håller i flera månader i kylen.",
+    aheadDays: 14,
+    parts: [
+      { name: "Blötlägg", time: "över natten",
+        items: ["1 dl gula senapsfrön", "½ dl bruna senapsfrön", "1 dl äppelcidervinäger", "½ dl vatten"],
+        steps: [
+          { title: "Blötlägg", text: "Blanda senapsfrön, vinäger och vatten i en burk och låt stå i rumstemperatur över natten." }
+        ] },
+      { name: "Mixa", time: "5 min",
+        items: ["¾ dl farinsocker", "2 msk ljus sirap", "1 tsk salt", "1 msk konjak (om du vill)"],
+        steps: [
+          { title: "Mixa", key: true, text: "Tillsätt farinsocker, sirap, salt och konjak och mixa med stavmixer tills senapen är så grov som du vill ha den. Späd med lite vatten om den är för tjock." }
+        ] },
+      { name: "Låt mogna", time: "2–3 dagar",
+        steps: [
+          { title: "Mogna", text: "Häll upp i rena burkar och låt stå i kylen i 2–3 dagar. Den är besk till en början, men det går över." }
+        ] }
+    ],
+    tips: ["Senapen blir starkare ju mer du mixar den."]
+  },
+
+  /* ---------- Varmrätter ---------- */
+  {
+    id: "janssons",
+    name: "Janssons frestelse med egen ansjovis",
+    short: "ansjovisen till Janssonen",
+    dish: "Janssonen",
+    course: "varmt",
+    lead: "Svensk ansjovis är kryddad skarpsill, och det är kryddningen som gör Janssonen. Här får aubergine och tång ligga i samma kryddor några dagar innan.",
+    serves: "8 personer på julbord",
+    time: "1½ timme + minst 1 dygn för ansjovisen",
+    level: "Medel",
+    ahead: "Gör ansjovisen 2–3 dagar innan. Baka Janssonen på julafton.",
+    aheadDays: 3,
+    parts: [
+      { name: "Ansjovisen", time: "20 min + 1–3 dygn",
+        items: ["1 liten aubergine (ca 250 g)", "2 dl vatten", "1 bit kombu, ca 10 × 10 cm", "1½ tsk salt", "2 msk strösocker", "1 msk ättiksprit (12 %)", "1 bit kanelstång", "6 kryddpepparkorn", "3 kryddnejlikor", "½ tsk vitpepparkorn", "1 lagerblad", "1 cm färsk ingefära, skivad", "1 noriark", "1 krm malet sandelträ (om du vill, för färgen)"],
+        steps: [
+          { title: "Koka lagen", text: "Koka upp vatten, kombu, salt, socker, ättiksprit och kryddor och låt sjuda i 10 minuter. Ta upp kombun, smula ner noriarket och låt svalna." },
+          { title: "Lägg in", text: "Skala auberginen och skär den i stavar, ungefär 5 mm tjocka och 5 cm långa. Ånga dem i 3 minuter och lägg dem i lagen. Låt stå i kylen i minst ett dygn, gärna två eller tre." }
+        ] },
+      { name: "Lök och potatis", time: "20 min",
+        items: ["1,2 kg potatis", "2 gula lökar", "2 msk vegansmör"],
+        steps: [
+          { title: "Fräs löken", text: "Sätt ugnen på 200 °C. Skiva löken tunt och fräs den mjuk och gyllene i vegansmöret i ungefär 10 minuter." },
+          { title: "Strimla", text: "Skala potatisen och skär den i tunna stavar. Skölj den inte." }
+        ] },
+      { name: "I formen", time: "1 timme",
+        items: ["4 dl havregrädde för matlagning", "1 dl havredryck", "1 dl av ansjovislagen", "½ tsk tryffelolja (om du vill)", "½ dl ströbröd", "2 msk vegansmör", "vitpeppar (salt behövs sällan)"],
+        steps: [
+          { title: "Varva", text: "Smörj en ugnsform. Lägg potatis, lök och ansjovis i lager, två varv, och avsluta med potatis." },
+          { title: "Häll på grädden", text: "Blanda havregrädde, havredryck, ansjovislag, tryffelolja och lite vitpeppar och häll över. Strö över ströbröd och klicka ut vegansmöret." },
+          { title: "Baka", key: true, text: "Baka mitt i ugnen i 50–60 minuter, tills potatisen är mjuk och ytan är gyllenbrun. Lägg folie över om den blir för mörk. Låt vila i 10 minuter." }
+        ] },
+      { name: "Servera",
+        items: ["en liten hösttryffel (om du vill)"],
+        steps: [
+          { title: "Tryffel", text: "Hyvla över lite tryffel precis innan, om du har." }
+        ] }
+    ],
+    tips: ["Sandelträ ger den rödaktiga färgen som kryddsill brukar ha. Det går bra att hoppa över.", "Hösttryffel har säsong från oktober till december."],
+    credits: [{ label: "Madeleine Landley, Landleys kök (idén om egen ansjovis)", url: "https://www.yogafordig.nu/?p=10116" }]
+  },
+  {
+    id: "kottbullar",
+    name: "Köttbullar med trattkantarellsås",
+    short: "köttbullarna",
+    course: "varmt",
+    lead: "Julköttbullar på vegofärs, med gräddsås på trattkantareller. Lingon och pressgurka till.",
+    serves: "8 personer på julbord, ca 40 bullar",
+    time: "1 timme",
+    level: "Medel",
+    ahead: "Rulla bullarna dagen innan. Stek dem och gör såsen på julafton.",
+    aheadDays: 1,
+    parts: [
+      { name: "Pressgurka", time: "10 min + 30 min",
+        items: ["1 gurka", "½ dl vatten", "1 msk ättiksprit (12 %)", "3 msk strösocker", "½ tsk salt", "hackad persilja"],
+        steps: [
+          { title: "Pressgurka", text: "Skiva gurkan tunt. Rör ihop vatten, ättiksprit, socker och salt och häll över. Låt stå i minst 30 minuter och strö över persilja." }
+        ] },
+      { name: "Köttbullarna", time: "45 min",
+        items: ["500 g formbar vegofärs", "1 gul lök", "1 msk vegansmör", "¾ dl ströbröd", "1½ dl havregrädde för matlagning", "1 msk japansk soja", "½ tsk malen kryddpeppar", "½ tsk vitpeppar", "1 krm riven muskot", "salt", "vegansmör och rapsolja till stekning"],
+        steps: [
+          { title: "Smeten", text: "Rör ihop ströbröd och havregrädde och låt svälla i 10 minuter. Hacka löken fint och fräs den mjuk i vegansmör. Blanda färs, ströbrödssmet, lök, soja och kryddor. Smaka av med salt." },
+          { title: "Rulla", text: "Rulla ungefär 40 små bullar med våta händer. Låt dem stå i kylen i 30 minuter." },
+          { title: "Stek bullarna", key: true, text: "Stek bullarna i vegansmör och olja på medelvärme i 6–8 minuter. Skaka pannan så att de blir bruna runt om. Stek i omgångar." }
+        ] },
+      { name: "Såsen", time: "25 min",
+        items: ["20 g torkade trattkantareller (eller 200 g färska)", "3 dl hett vatten", "1 schalottenlök", "2 msk vegansmör", "2 msk konjak (om du vill)", "3 dl havregrädde för matlagning", "1 msk japansk soja", "1 tsk svartvinbärsgelé", "1 msk majsstärkelse", "salt och svartpeppar"],
+        steps: [
+          { title: "Blötlägg svampen", text: "Lägg de torkade svamparna i det heta vattnet i 20 minuter, gärna medan du rullar bullarna. Ta upp svampen och hacka den. Sila och spara vattnet." },
+          { title: "Såsen", key: true, text: "Fräs hackad schalottenlök och svamp i vegansmör i ett par minuter. Häll i konjaken och låt den koka in. Tillsätt svampvattnet, havregrädde, soja och gelé och låt sjuda i 5 minuter." },
+          { title: "Red av", text: "Rör ut majsstärkelsen i lite kallt vatten och vispa ner i såsen. Låt koka upp och smaka av." }
+        ] },
+      { name: "Servera",
+        items: ["lingonsylt"],
+        steps: [
+          { title: "Servera", text: "Servera bullarna med såsen, lingon och pressgurka." }
+        ] }
+    ],
+    tips: ["Bullarna kan också bakas i ugnen på 225 °C i 10–12 minuter. Vänd dem halvvägs."],
+    credits: [{ label: "Gustav Johanssons veganska köttbullar", url: "https://sharingsweden.se/materials/recipe-gustav-johansson-vegan-meatballs" }]
+  },
+  {
+    id: "prinskorv",
+    name: "Prinskorv av seitan",
+    short: "prinskorvarna",
+    course: "varmt",
+    lead: "Små korvar av seitan. De ångas i förväg och steks när det är dags att äta.",
+    serves: "ca 24 korvar",
+    time: "1 timme",
+    level: "Medel",
+    ahead: "Ånga korvarna 1–3 dagar innan och stek dem på julafton.",
+    aheadDays: 2,
+    tools: ["bakplåtspapper", "kastrull med ånginsats"],
+    parts: [
+      { name: "Degen", time: "15 min",
+        groups: [
+          { name: "Torrt", items: ["150 g vetegluten (glutenmjöl)", "2 msk kikärtsmjöl", "1 msk näringsjäst", "1 tsk lökpulver", "½ tsk vitlökspulver", "1 tsk paprikapulver", "½ tsk vitpeppar", "¼ tsk malen koriander", "¼ tsk malen ingefära", "¼ tsk riven muskot", "1 tsk salt"] },
+          { name: "Blött", items: ["100 g fast tofu", "1 dl vatten", "1 msk rapsolja", "1 msk japansk soja", "1 msk tomatpuré", "½ tsk rökarom"] }
+        ],
+        steps: [
+          { title: "Mixa", text: "Mixa tofu, vatten, olja, soja, tomatpuré och rökarom slätt." },
+          { title: "Knåda", text: "Blanda de torra ingredienserna, häll i smeten och knåda i 2 minuter." },
+          { title: "Rulla", text: "Dela degen i 24 bitar och rulla dem till korvar, ungefär 6 cm långa. Rulla in varje korv i en bit bakplåtspapper och vrid åt ändarna." }
+        ] },
+      { name: "Ånga", time: "30 min",
+        steps: [
+          { title: "Ånga korvarna", key: true, text: "Ånga korvarna i 30 minuter. Låt dem svalna i papperet." }
+        ] },
+      { name: "Stek", time: "10 min",
+        items: ["vegansmör"],
+        steps: [
+          { title: "Stek korvarna", key: true, text: "Packa upp korvarna och stek dem gyllenbruna i vegansmör på medelvärme." }
+        ] }
+    ],
+    tips: ["Det finns också färdiga veganska prinskorvar, till exempel Anammas Vegoprins."]
+  },
+  {
+    id: "wellington",
+    name: "Rödbetswellington",
+    short: "förarbetet till wellingtonen",
+    course: "varmt",
+    lead: "Hela rödbetor i svampfyllning och savojkål, inbakade i smördeg. Den tar ett tag att göra, men blir fin när man skär upp den.",
+    serves: "8 personer på julbord, 2 st",
+    time: "2½ timme",
+    level: "Avancerad",
+    ahead: "Koka betorna och gör svampfyllningen dagen innan. Rulla och baka på julafton.",
+    aheadDays: 1,
+    tools: ["plastfolie", "vass, tandad kniv"],
+    parts: [
+      { name: "Rödbetorna", time: "1 timme",
+        items: ["2 stora, gärna avlånga rödbetor (ca 400 g styck)", "1 msk salt", "1 msk rödvinsvinäger", "1 lagerblad"],
+        steps: [
+          { title: "Koka betorna", text: "Koka rödbetorna med salt, vinäger och lagerblad i 45–60 minuter. Kniven ska gå in med lite motstånd. Låt svalna, skala och putsa dem så att de blir jämna." }
+        ] },
+      { name: "Svampfyllningen", time: "30 min",
+        items: ["500 g svamp, gärna champinjoner och lite karljohan eller trattkantareller", "2 schalottenlökar", "2 vitlöksklyftor", "2 msk vegansmör", "1 msk färsk timjan", "½ dl portvin eller rödvin", "1 msk japansk soja", "salt och svartpeppar", "tryffel eller tryffelolja (om du vill)"],
+        steps: [
+          { title: "Stek svampen", key: true, text: "Hacka svampen fint, gärna i matberedare. Stek den i en torr panna i ungefär 15 minuter, tills vätskan har kokat bort. Tillsätt vegansmör, hackad schalottenlök, vitlök och timjan och stek i 5 minuter till. Häll i vinet och låt det koka in. Smaka av med soja, salt och peppar och låt svalna." }
+        ] },
+      { name: "Rulla", time: "45 min",
+        items: ["8 blad savojkål"],
+        steps: [
+          { title: "Förväll kålen", text: "Skär bort det tjockaste av mittnerven på kålbladen. Förväll dem i 1 minut, kyl dem i kallt vatten och torka dem." },
+          { title: "Rulla", text: "Lägg ut kålbladen omlott på en bit plastfolie. Bred ut hälften av svampfyllningen och lägg en rödbeta vid kanten. Rulla ihop hårt med hjälp av folien och låt stå i kylen i 30 minuter. Gör likadant med den andra betan." }
+        ] },
+      { name: "Baka", time: "1 timme",
+        items: ["2 rullar kyld vegansk smördeg (ca 25 × 40 cm styck)", "3 msk kikärtsspad (aquafaba)", "1 tsk lönnsirap", "1 tsk havredryck", "flingsalt"],
+        steps: [
+          { title: "Smördegen", text: "Sätt ugnen på 200 °C. Ta bort plastfolien och rulla in rullen i smördeg. Pensla skarven med kikärtsspad, vik in ändarna och lägg den med skarven nedåt på en plåt." },
+          { title: "Pensla", text: "Rör ihop kikärtsspad, lönnsirap och havredryck och pensla degen. Rita diagonala linjer med kniven, utan att skära igenom, och strö över flingsalt. Ställ kallt i 15 minuter." },
+          { title: "Baka", key: true, text: "Baka mitt i ugnen i 35–40 minuter, tills degen är mörkt gyllene. Låt vila i 10 minuter." }
+        ] },
+      { name: "Skyn", time: "25 min",
+        items: ["1 schalottenlök", "1 tsk tomatpuré", "2 dl rödvin", "3 dl mörk grönsaksbuljong", "1 kvist timjan", "1 tsk majsstärkelse", "1 msk vegansmör"],
+        steps: [
+          { title: "Skyn", text: "Fräs hackad schalottenlök med tomatpurén. Häll i vinet och koka ner till hälften. Tillsätt buljong och timjan och koka ner till hälften igen. Sila, red av med majsstärkelse utrörd i lite vatten och vispa ner vegansmöret." },
+          { title: "Skär upp", text: "Skär wellingtonen i tjocka skivor med en tandad kniv och servera med skyn." }
+        ] }
+    ],
+    tips: ["Kolla att smördegen är gjord på vegetabiliskt fett och inte på smör.", "Avlånga betor ger jämnare skivor."],
+    credits: [{ label: "Gordon Ramsay, Beet Wellington", url: "https://www.gordonramsayrestaurants.com/recipes/vegan-beetroot-wellington/amp" }]
+  },
+  {
+    id: "rodkal",
+    name: "Rödkål kokt i glögg",
+    short: "rödkålen",
+    course: "varmt",
+    lead: "Rödkål med äpple som kokas i glögg. Den är godast dagen efter.",
+    serves: "8–10 personer på julbord",
+    time: "1¼ timme",
+    level: "Lätt",
+    ahead: "Gör den 1–3 dagar innan och värm på julafton.",
+    aheadDays: 2,
+    parts: [
+      { name: "Förbered", time: "10 min",
+        items: ["1 rödkålshuvud (ca 1 kg)", "1 rödlök", "2 syrliga äpplen"],
+        steps: [
+          { title: "Strimla", text: "Ta bort stocken och strimla kålen fint. Skiva löken och skär äpplena i bitar." }
+        ] },
+      { name: "I grytan", time: "1 timme",
+        items: ["2 msk vegansmör eller rapsolja", "3 dl glögg, med eller utan alkohol", "½ dl äppelcidervinäger", "2 msk mörk sirap", "1 kanelstång", "2 lagerblad", "1 tsk salt", "svartpeppar"],
+        steps: [
+          { title: "Fräs", text: "Fräs lök och kål i smöret i en stor gryta i ungefär 5 minuter." },
+          { title: "Puttra", key: true, text: "Tillsätt äpple, glögg, vinäger, sirap, kanel, lagerblad och salt. Lägg på lock och låt puttra på svag värme i 45–60 minuter. Rör om då och då." },
+          { title: "Smaka av", text: "Koka utan lock en stund på slutet om det är mycket vätska kvar. Smaka av med vinäger, sirap och peppar och ta bort kanel och lagerblad." }
+        ] }
+    ],
+    tips: ["Rödkålen går bra att frysa."]
+  },
+  {
+    id: "langkal",
+    name: "Långkål med havregrädde",
+    short: "långkålen",
+    course: "varmt",
+    lead: "Grönkål stuvad i en mild, lite söt sås, som man gör i Halland. Den passar till skinkan.",
+    serves: "8 personer på julbord",
+    time: "40 min",
+    level: "Lätt",
+    ahead: "Den kan göras dagen innan och värmas försiktigt.",
+    aheadDays: 1,
+    parts: [
+      { name: "Kålen", time: "10 min",
+        items: ["500 g färsk grönkål (eller 400 g fryst, hackad)"],
+        steps: [
+          { title: "Förväll", text: "Repa bladen från stjälkarna och koka dem i saltat vatten i 5 minuter. Häll av, krama ur vattnet och hacka kålen fint. Fryst kål behöver bara tina." }
+        ] },
+      { name: "Stuvningen", time: "25 min",
+        items: ["2 msk vegansmör", "2 msk vetemjöl", "3 dl havredryck", "2 dl havregrädde för matlagning", "1 tsk strösocker eller ljus sirap", "riven muskot", "salt och vitpeppar"],
+        steps: [
+          { title: "Såsen", text: "Smält vegansmöret, rör ner mjölet och späd med havredryck och havregrädde medan du vispar. Låt koka i 3 minuter." },
+          { title: "Stuva", key: true, text: "Rör ner kålen och låt det sjuda på svag värme i 10–15 minuter. Rör om ibland." },
+          { title: "Smaka av", text: "Smaka av med socker, muskot, salt och vitpeppar." }
+        ] }
+    ]
+  },
+  {
+    id: "dopp-i-grytan",
+    name: "Dopp i grytan",
+    short: "buljongen till doppet",
+    course: "varmt",
+    lead: "Bröd som doppas i spadet från skinkan. Spadet smaksätts med karljohan, ingefära och miso, och man kan doppa stekt kål också.",
+    serves: "8 personer",
+    time: "1 timme",
+    level: "Lätt",
+    ahead: "Buljongen kan göras 1–2 dagar innan.",
+    aheadDays: 1,
+    parts: [
+      { name: "Buljongen", time: "1 timme",
+        items: ["1½ liter spad från julskinkan (eller vatten och 3 grönsaksbuljongtärningar)", "20 g torkad karljohan", "1 gul lök", "1 morot", "1 bit purjolök", "3 cm ingefära, skivad", "10 kryddpepparkorn", "2 lagerblad", "2 msk japansk soja", "1 msk ljus miso", "salt"],
+        steps: [
+          { title: "Bränn löken", text: "Dela löken med skalet på och lägg snittytorna i en torr, het panna tills de är nästan svarta." },
+          { title: "Sjud", key: true, text: "Lägg spad, svamp, lök, morot, purjolök, ingefära, kryddpeppar och lagerblad i en gryta och låt sjuda under lock i 45 minuter." },
+          { title: "Sila", text: "Sila buljongen. Rör ner soja och miso och smaka av med salt. Låt den inte koka efter att misot är i." }
+        ] },
+      { name: "Att doppa", time: "15 min",
+        items: ["1 vörtbröd (kolla att det är veganskt) eller surdegsbröd", "½ spetskål", "200 g brysselkål", "olivolja och flingsalt"],
+        steps: [
+          { title: "Stek kålen", text: "Skär spetskålen i klyftor och dela brysselkålen. Stek i olivolja på hög värme tills snittytorna har fått färg, och salta." },
+          { title: "Duka fram", text: "Ställ grytan på bordet, gärna på en fonduebrännare, och lägg fram bröd och kål att doppa." }
+        ] }
+    ],
+    tips: ["Utan spad från skinkan går det bra med buljongtärningar."],
+    credits: [{ label: "Paul Svenssons umamibuljong i Kung Markattas Framtidens julbord", url: "https://vinochmatguiden.se/skriv-ut/recept/vin-matguiden/paul-svenssons-umamibuljonggryta-med-kal" }]
+  },
+  {
+    id: "lutfisk",
+    name: "Lutfisk på konjac",
+    short: "lutfisken",
+    course: "varmt",
+    experimental: true,
+    lead: "Det här är ett experiment. Lutfisk blir geléaktig av lut, som är en bas, och konjac stelnar också med hjälp av en bas. Så kanske konsistensen blir ungefär densamma. Smaken kommer ändå mest från såsen, ärtorna och kryddpepparn.",
+    serves: "4 personer",
+    time: "45 min",
+    level: "Medel",
+    ahead: "Laga den på julafton.",
+    aheadDays: 0,
+    parts: [
+      { name: "Konjacen", time: "30 min",
+        items: ["500 g vit konjac i block (konnyaku, finns i asiatiska butiker)", "1 liter vatten", "1 bit kombu, ca 10 × 10 cm", "1 tsk salt"],
+        steps: [
+          { title: "Koka av", text: "Skölj konjacen och skär den i 2 cm tjocka bitar. Koka bitarna i 3 minuter och häll av vattnet." },
+          { title: "Buljong", text: "Lägg kombun i en liter vatten och låt det sjuda i 10 minuter. Ta upp kombun och salta." },
+          { title: "Sjud konjacen", key: true, text: "Lägg i konjacen och låt den sjuda i buljongen i 15 minuter. Låt den ligga kvar tills ni äter." }
+        ] },
+      { name: "Vit sås", time: "10 min",
+        items: ["3 msk vegansmör", "3 msk vetemjöl", "5 dl osötad havredryck", "salt, vitpeppar och riven muskot"],
+        steps: [
+          { title: "Vit sås", text: "Smält vegansmöret och rör ner mjölet. Späd med havredryck lite i taget medan du vispar. Låt sjuda i 5 minuter och smaka av med salt, vitpeppar och muskot." }
+        ] },
+      { name: "Servera", time: "5 min",
+        items: ["400 g frysta gröna ärtor", "1 msk vegansmör", "kokt potatis", "nymald kryddpeppar", "dijonsenap (om du vill)"],
+        steps: [
+          { title: "Ärtorna", text: "Koka ärtorna i 2 minuter och vänd dem med vegansmör och lite salt." },
+          { title: "Lägg upp", text: "Lägg upp konjacen med vit sås, ärtor, potatis och mycket nymald kryddpeppar." }
+        ] }
+    ],
+    tips: ["Provlaga den här innan den kommer med på julbordet.", "Konjac smakar nästan ingenting i sig, så låt bitarna ligga i buljongen så länge som möjligt."]
+  },
+
+  /* ---------- Dessert, godis och ost ---------- */
+  {
+    id: "ris-a-la-malta",
+    name: "Ris à la Malta med blodapelsin och saffran",
+    short: "gröten till ris à la Malta",
+    course: "dessert",
+    lead: "Med saffran, vanilj och blodapelsin.",
+    serves: "8 personer",
+    time: "1 timme + en natt",
+    level: "Lätt",
+    ahead: "Koka gröten dagen innan. Vänd ner grädden samma dag.",
+    aheadDays: 1,
+    parts: [
+      { name: "Gröten", time: "1 timme + en natt",
+        items: ["2 dl grötris", "2 dl vatten", "1 krm salt", "8 dl havredryck", "1 vaniljstång", "½ g saffran (1 paket)", "1 sockerbit"],
+        steps: [
+          { title: "Koka riset", text: "Koka riset i vattnet med saltet i 10 minuter. Dela vaniljstången, skrapa ur fröna och lägg ner frön, stång och havredryck." },
+          { title: "Saffran", text: "Stöt saffranet med sockerbiten och rör ner det." },
+          { title: "Låt svälla", key: true, text: "Låt gröten sjuda under lock på svag värme i ungefär 40 minuter. Rör om ofta, för havredryck bränner lätt fast. Ta bort vaniljstången och låt gröten kallna, gärna över natten." }
+        ] },
+      { name: "Apelsinerna", time: "15 min",
+        items: ["4 blodapelsiner (eller vanliga apelsiner)", "1 msk florsocker"],
+        steps: [
+          { title: "Filea", text: "Skär bort skal och det vita på apelsinerna och skär ut klyftorna. Pressa saften ur det som blir kvar och rör ner florsockret. Lägg klyftorna i saften." }
+        ] },
+      { name: "Grädden", time: "10 min",
+        items: ["2½ dl vispbar havregrädde", "2 msk strösocker", "½ dl rostad mandelspån"],
+        steps: [
+          { title: "Vänd ihop", key: true, text: "Vispa havregrädden. Rör ner sockret i den kalla gröten och vänd ner grädden." },
+          { title: "Servera", text: "Lägg upp i glas eller en skål, med apelsin, saft och rostad mandel på toppen." }
+        ] }
+    ],
+    tips: ["Göm en skalad mandel i skålen. Den som hittar den får önska sig något."]
+  },
+  {
+    id: "knack",
+    name: "Knäck",
+    short: "knäcken",
+    course: "dessert",
+    lead: "Knäck med havregrädde och vegansmör.",
+    serves: "ca 40 bitar",
+    time: "45 min",
+    level: "Medel",
+    ahead: "Gör den 1–2 veckor innan och förvara den i en burk.",
+    aheadDays: 10,
+    tools: ["ca 40 knäckformar", "kastrull med tjock botten", "termometer (om du har)"],
+    parts: [
+      { name: "Koka", time: "30 min",
+        items: ["2 dl strösocker", "2 dl ljus sirap", "2 dl vispbar havregrädde", "2 msk vegansmör"],
+        steps: [
+          { title: "Formarna", text: "Ställ fram formarna på en bricka innan du börjar. Det går fort på slutet." },
+          { title: "Koka", key: true, text: "Blanda socker, sirap, havregrädde och vegansmör i kastrullen. Koka utan lock på medelvärme i 20–30 minuter och rör om då och då." },
+          { title: "Knäckprov", text: "Knäcken är klar när den är 125–130 °C. Har du ingen termometer kan du droppa lite i kallt vatten. Går det att forma till en fast kula är den klar." }
+        ] },
+      { name: "I formarna", time: "10 min",
+        items: ["1 dl hackad mandel", "2 msk ströbröd (om du vill)"],
+        steps: [
+          { title: "Mandeln", text: "Ta kastrullen från plattan och rör ner mandel och ströbröd." },
+          { title: "Fyll", text: "Klicka knäck i formarna med två teskedar och låt stelna." }
+        ] }
+    ],
+    tips: ["Het knäcksmet bränns ordentligt. Låt barnen vänta med att smaka.", "Vid 125 °C blir knäcken seg. Kokar du den varmare blir den hårdare."]
+  },
+  {
+    id: "marsipan",
+    name: "Marsipangrisar",
+    short: "marsipangrisarna",
+    course: "dessert",
+    lead: "Hemgjord marsipan, formad till grisar.",
+    serves: "ca 8 grisar",
+    time: "45 min",
+    level: "Lätt",
+    ahead: "Gör dem 1–2 veckor innan och förvara dem inslagna i kylen.",
+    aheadDays: 10,
+    parts: [
+      { name: "Marsipanen", time: "20 min",
+        items: ["200 g sötmandel", "200 g florsocker", "½ tsk bittermandelarom", "2–3 msk vatten"],
+        steps: [
+          { title: "Skålla", text: "Häll kokande vatten över mandeln, vänta 1 minut och nyp av skalen. Låt mandeln torka." },
+          { title: "Mal", text: "Mal mandeln mycket fint i en matberedare, lite i taget så att den inte blir oljig." },
+          { title: "Knåda", key: true, text: "Mixa ner florsocker och arom. Tillsätt vatten en sked i taget tills det blir en smidig massa, och knåda den slät." }
+        ] },
+      { name: "Grisarna", time: "25 min",
+        items: ["röd hushållsfärg eller lite rödbetssaft", "50 g mörk mjölkfri choklad"],
+        steps: [
+          { title: "Färga", text: "Färga massan rosa med några droppar färg." },
+          { title: "Forma", key: true, text: "Rulla en oval kropp per gris. Forma två små öron och en platt nos och tryck fast dem. Gör näsborrar och ögon med en tandpetare." },
+          { title: "Doppa", text: "Smält chokladen och doppa bakdelen på några av grisarna." }
+        ] }
+    ],
+    tips: ["Lägg massan i kylen en stund om den blir för mjuk."]
+  },
+  {
+    id: "julmusttryffel",
+    name: "Chokladtryffel med julmust",
+    short: "tryfflarna",
+    course: "dessert",
+    lead: "Julmust som kokas ihop till sirap och blandas med mörk choklad.",
+    serves: "ca 25 tryfflar",
+    time: "40 min + 3 timmar i kylen",
+    level: "Lätt",
+    ahead: "Gör dem 3–7 dagar innan och förvara dem kallt.",
+    aheadDays: 5,
+    parts: [
+      { name: "Smeten", time: "25 min + 3 timmar",
+        items: ["3 dl julmust", "1 dl vispbar havregrädde eller kokosgrädde", "1 krm salt", "200 g mörk mjölkfri choklad (ca 70 %)", "1 msk vegansmör"],
+        steps: [
+          { title: "Koka in musten", text: "Koka julmusten tills ungefär ½ dl är kvar, i cirka 15 minuter. Den ska bli som sirap." },
+          { title: "Grädden", text: "Tillsätt havregrädde och salt och värm tills det precis börjar sjuda." },
+          { title: "Chokladen", key: true, text: "Häll den heta blandningen över den hackade chokladen. Vänta i 2 minuter och rör sedan försiktigt tills det är blankt. Rör ner vegansmöret." },
+          { title: "Låt stelna", text: "Låt stå i kylen i ungefär 3 timmar, tills smeten går att forma." }
+        ] },
+      { name: "Rulla", time: "15 min",
+        items: ["kakao till rullning"],
+        steps: [
+          { title: "Rulla", text: "Ta upp lite smet i taget med en tesked, rulla bollar och rulla dem i kakao. Förvara kallt." }
+        ] }
+    ],
+    tips: ["Krossad polkagris går också att rulla dem i."]
+  },
+  {
+    id: "ischoklad",
+    name: "Ischoklad",
+    short: "ischokladen",
+    course: "dessert",
+    lead: "Choklad och kokosfett i små formar. Använd mjölkfri choklad.",
+    serves: "ca 30 bitar",
+    time: "20 min + 1 timme i kylen",
+    level: "Lätt",
+    ahead: "Gör den 1–2 veckor innan och förvara i kylen.",
+    aheadDays: 10,
+    tools: ["ca 30 små formar av folie"],
+    parts: [
+      { name: "Smält", time: "10 min",
+        items: ["200 g mörk mjölkfri choklad", "75 g kokosfett", "1 tsk rivet apelsinskal eller några droppar pepparmyntsarom (om du vill)"],
+        steps: [
+          { title: "Smält", text: "Smält choklad och kokosfett försiktigt, i vattenbad eller i mikron." },
+          { title: "Smaksätt", text: "Rör ner apelsinskal eller pepparmynt om du vill." }
+        ] },
+      { name: "I formarna", time: "1 timme",
+        items: ["lite flingsalt (om du vill)"],
+        steps: [
+          { title: "Fyll", key: true, text: "Häll smeten i formarna. Strö lite flingsalt på några." },
+          { title: "Kyl", text: "Låt stelna i kylen i minst 1 timme." }
+        ] }
+    ],
+    tips: ["Ischoklad smälter fort, så ta fram den precis innan."]
+  },
+  {
+    id: "adelost",
+    name: "Hemgjord ädelost",
+    short: "ädelosten",
+    course: "dessert",
+    lead: "Blåmögelost på cashewnötter, med samma mögel som i Roquefort. Den tar ungefär en månad, så börja med den först.",
+    serves: "1 ost, ca 400 g",
+    time: "1 timme + 4–5 veckor",
+    level: "Avancerad",
+    ahead: "Starta 4–5 veckor före julafton, senast i mitten av november.",
+    aheadDays: 35,
+    tools: ["ostform med hål (ca 10 cm)", "ostduk", "en ren låda med lock", "bakplåtspapper", "ett rent grillspett"],
+    parts: [
+      { name: "Ostmassan, dag 1–3", time: "30 min + 1–2 dygn",
+        items: ["300 g naturella cashewnötter", "2 msk smakfri kokosolja", "2 kapslar veganska mjölksyrabakterier (probiotika) eller ¼ tsk vegansk mesofil ostkultur", "0,4 g vegansk Penicillium roqueforti (en åttondel av en påse på 3 g)", "1 tsk jodfritt salt", "ca ½ dl kokt och avsvalnat vatten"],
+        steps: [
+          { title: "Blötlägg", text: "Lägg cashewnötterna i vatten i kylen över natten. Har du bråttom kan du hälla kokande vatten över dem och låta dem stå i 1–2 timmar." },
+          { title: "Mät upp möglet", text: "Häll ut påsen med mögelkultur på ett bakplåtspapper. Dela högen på mitten med en ren, torr kniv och skjut undan ena halvan. Gör likadant två gånger till, så har du en åttondel kvar. Häll tillbaka resten i påsen och förvara den i frysen." },
+          { title: "Mixa", key: true, text: "Skölj alla redskap i kokhett vatten. Häll av nötterna och mixa dem direkt med kokosolja, innehållet i kapslarna och 1 tsk salt till en tjock, slät kräm. Använd så lite vatten som möjligt. Mixa sedan ner mögelkulturen snabbt." },
+          { title: "Syra", text: "Lägg krämen i en ren skål och täck den tätt med lock eller plastfolie, så att inga flugor kommer åt den. Låt den stå i rumstemperatur i 24–36 timmar, tills den luktar syrligt som yoghurt. Ställ den sedan i kylen tills du formar osten." }
+        ] },
+      { name: "Forma och salta, dag 3–5", time: "1–2 dygn",
+        items: ["1–1½ tsk fint, jodfritt salt"],
+        steps: [
+          { title: "Forma", key: true, text: "Klä ostformen med ostduk. Rör ner eventuella torra bitar i krämen, fyll formen och tryck till lätt. Vik ostduken över ytan och tryck försiktigt så att den blir jämn. Ställ formen på ett fat i kylen i 1–2 dygn, tills osten går att ta ur. Den kan stå några dagar längre om det behövs." },
+          { title: "Salta", text: "Ta ur osten och dra försiktigt av ostduken. Strö ungefär ½ tsk salt på ovansidan och gnid ut det, och gnid in lite på kanten. Vänd osten och gör likadant på andra sidan. Hela ytan ska ha ett tunt, jämnt lager salt." },
+          { title: "I lådan", text: "Lägg osten på bakplåtspapper i lådan, sätt på locket och ställ den i kylen." }
+        ] },
+      { name: "Mogna, vecka 1–5", time: "4–5 veckor",
+        steps: [
+          { title: "Vänd", text: "Vänd osten varje dag och torka bort fukt i lådan med hushållspapper. Bakplåtspapperet kan ligga kvar så länge det är torrt. Byt det när det blir fuktigt eller kladdigt eller får mögel på sig, ungefär var tredje dag." },
+          { title: "Stick hål", key: true, text: "En vecka efter att du formade osten sticker du 15–20 hål rakt igenom den med grillspettet, både uppifrån och från sidorna. Då kommer det in luft, så att möglet kan växa inuti. Fortsätt sedan att vända osten varje dag." },
+          { title: "Klar", text: "Efter 1–2 veckor syns det blågröna möglet. Efter 4–5 veckor har osten blå ådror och skarp smak. Slå in den i folie och förvara den i kylen." }
+        ] },
+      { name: "Servera",
+        items: ["valnötter, fikonmarmelad, pepparkakor och druvor"],
+        steps: [
+          { title: "Servera", text: "Ta fram osten en stund innan, så blir den krämigare. Servera med valnötter, fikonmarmelad, pepparkakor och druvor." }
+        ] }
+    ],
+    tips: ["Var noga med att allt är rent. Blågröna fläckar är ädelostmöglet och ska vara där. Om osten får rosa, orange, svarta eller luddigt grå fläckar, eller luktar illa, ska den slängas.", "Kolla att mögelkulturen är vegansk.", "Mängden mögel gäller en kultur som doseras 1 g per kilo ost. Står det något annat på din påse, följ det."],
+    credits: [{ label: "Full of Plants, Vegan Blue Cheese", url: "https://fullofplants.com/vegan-blue-cheese/" }]
+  },
+
+  /* ---------- Glögg och toddy ---------- */
+  {
+    id: "glogg",
+    name: "Glögg",
+    short: "kryddorna till glöggen",
+    course: "dryck",
+    lead: "Rött vin med kanel, kardemumma, ingefära och pomerans. Välj ett veganskt vin.",
+    serves: "ca 1 liter",
+    time: "20 min + minst 1 timme",
+    level: "Lätt",
+    ahead: "Kryddorna kan dra i vinet flera dagar innan.",
+    aheadDays: 2,
+    parts: [
+      { name: "Kryddorna", time: "15 min + 1 timme",
+        items: ["1 flaska rött vin (75 cl), veganmärkt", "1–1½ dl strösocker", "1 kanelstång", "10 kryddnejlikor", "1 msk kardemummakapslar, lätt krossade", "2 cm färsk ingefära, skivad", "1 msk torkat pomeransskal eller skalet av ½ apelsin", "2 stjärnanis"],
+        steps: [
+          { title: "Kryddorna", key: true, text: "Värm 2 dl av vinet med sockret och kryddorna tills det nästan kokar. Låt sjuda försiktigt i 10 minuter." },
+          { title: "Låt dra", text: "Ta kastrullen från plattan och låt kryddorna dra i minst 1 timme, gärna över natten." }
+        ] },
+      { name: "Glöggen", time: "10 min",
+        items: ["1 dl rom, vodka eller konjak (om du vill)"],
+        steps: [
+          { title: "Sila", text: "Sila bort kryddorna och häll i resten av vinet, och spriten om du vill." },
+          { title: "Värm", text: "Värm glöggen till ungefär 70 °C. Låt den inte koka." }
+        ] },
+      { name: "Servera",
+        items: ["russin och skållad mandel"],
+        steps: [
+          { title: "Servera", text: "Servera med russin och mandel." }
+        ] }
+    ],
+    tips: ["Alkoholfri glögg: byt vinet mot 7½ dl svartvinbärsdryck och ta mindre socker.", "Många viner klaras med ägg, mjölkprotein eller fisk, så leta efter ett som är märkt veganskt."]
+  },
+  {
+    id: "aggtoddy",
+    name: "Äggtoddy utan ägg",
+    short: "äggtoddyn",
+    course: "dryck",
+    lead: "Varm toddy med kanel och muskot. Kikärtsspadet vispas till ett skum i stället för ägg.",
+    serves: "4 glas",
+    time: "15 min",
+    level: "Lätt",
+    ahead: "Gör den precis innan ni ska dricka den.",
+    aheadDays: 0,
+    tools: ["elvisp"],
+    parts: [
+      { name: "Skummet", time: "5 min",
+        items: ["½ dl kikärtsspad (aquafaba, från en burk kikärtor)", "1 krm vinsten (om du vill, skummet blir stabilare)", "2 msk florsocker"],
+        steps: [
+          { title: "Vispa skummet", key: true, text: "Vispa kikärtsspad och vinsten med elvisp i 3–5 minuter, tills det är vitt och fluffigt. Vispa ner florsockret lite i taget." }
+        ] },
+      { name: "Toddyn", time: "5 min",
+        items: ["4 dl havredryck", "1 dl vispbar havregrädde", "1 tsk vaniljsocker", "½ tsk malen kanel", "1 krm riven muskot, plus lite till", "1 nypa gurkmeja, för färgen", "1 nypa svart salt (kala namak, om du vill)"],
+        steps: [
+          { title: "Värm", text: "Värm havredryck, havregrädde, vaniljsocker, kanel, muskot, gurkmeja och svart salt, men låt det inte koka." },
+          { title: "Vänd ner skummet", text: "Vänd ner hälften av skummet i den varma drycken." }
+        ] },
+      { name: "Servera",
+        items: ["4–8 cl rom eller konjak (om du vill)", "kanelstänger"],
+        steps: [
+          { title: "Servera", text: "Häll eventuell sprit i glasen, fyll på med toddy och lägg resten av skummet på toppen. Riv över lite muskot och ställ i en kanelstång." }
+        ] }
+    ],
+    tips: ["Skummet sjunker ihop efter en stund, så vispa det precis innan."]
+  }
+];
+
+/* Varor som kan vara svåra att hitta. for = recepten de behövs till
+   (visas med dish om receptet har det, annars short). */
+const SPECIAL = [
+  { group: "Beställ i god tid på nätet", items: [
+    { name: "Blåmögelkultur (Penicillium roqueforti)", for: ["adelost"], note: "Välj en som är odlad utan mjölk. Osten tar 4–5 veckor, så beställ tidigt." },
+    { name: "Ostform med hål och ostduk", for: ["adelost"], note: "Finns hos butiker som säljer tillbehör för att ysta. Ostduk kallas ibland silduk." },
+    { name: "Silikonform för halva ägg", for: ["agghalvor"], note: "Kolla storleken. Många formar är större än ett vanligt ägg." }
+  ] },
+  { group: "Asiatiska och indiska butiker", items: [
+    { name: "Kombu", for: ["inlagd-sill", "senapssill", "agghalvor", "janssons", "lutfisk"], note: "Finns också i hälsokostbutiker." },
+    { name: "Vit konjac i block (konnyaku)", for: ["lutfisk"] },
+    { name: "Svart salt (kala namak)", for: ["agghalvor", "aggtoddy"] },
+    { name: "Bruna senapsfrön", for: ["julsenap"] },
+    { name: "Ackee på burk", for: ["agghalvor"], note: "Finns i afrikanska och karibiska butiker. Kokta kikärtor med lite gurkmeja går också." }
+  ] },
+  { group: "Hälsokostbutiker, apotek eller nätet", items: [
+    { name: "Vetegluten (glutenmjöl)", for: ["julskinka", "prinskorv"] },
+    { name: "Kakaosmör", for: ["faux-gras"] },
+    { name: "Agarpulver", for: ["agghalvor"], note: "Finns även i en del matbutiker." },
+    { name: "Veganska mjölksyrabakterier i kapslar", for: ["adelost"], note: "Finns på apotek. Välj kapslar som är märkta veganska." },
+    { name: "Malet rött sandelträ", for: ["janssons"], note: "Svårt att hitta. Det ger bara färg, så det går att hoppa över." }
+  ] },
+  { group: "Större matbutiker", items: [
+    { name: "Kungsmussling", for: ["senapssill"], note: "Kallas ibland kejsarhatt." },
+    { name: "Rökarom (liquid smoke)", for: ["gravad-morot", "julskinka", "prinskorv"] },
+    { name: "Palmhjärtan på burk", for: ["toast-skagen"] }
+  ] }
+];
+const CHECK_VEGAN = "Smördeg, pepparkakor, vörtbröd, mörk choklad, vin och glögg är inte alltid veganska, så läs på förpackningen.";
+
+</script>
+<script>
+(() => {
+  const COURSE = Object.fromEntries(COURSES.map(c => [c.id, c]));
+  const INDEX = new Map(RECIPES.map((r, i) => [r.id, i]));
+  const NUM = "(?:\\d+\\/\\d+|\\d+[,.]\\d+|\\d+[½¼¾]|\\d+|[½¼¾])";
+  const UNIT = "(?:dl|msk|tsk|krm|g|kg|l|liter|cl|cm|st|burk|bit|nypa|paket|blad|kvist|skivor|rullar|kapslar)";
+  const AMT = new RegExp(`^((?:ca\\s)?${NUM}(?:\\s?[–-]\\s?${NUM})?(?:\\s${UNIT})?)\\s+(.+)$`);
+  const TIMER = /(\d+½|\d+(?:[,.]\d+)?|½|(?<![A-Za-zÅÄÖåäö])en|(?<![A-Za-zÅÄÖåäö])ett)(?:\s?[–-]\s?(\d+(?:[,.]\d+)?))?\s(minuter|minut|timmar|timme)(?![A-Za-zåäö])/g;
+  const TINTS = ["#ecdfc2", "#e2e3cb", "#eed9ce", "#dfe2da"];
+  const PLAN = [
+    { min: 21, label: "4–5 veckor innan" },
+    { min: 7, label: "1–2 veckor innan" },
+    { min: 2, label: "2–5 dagar innan" },
+    { min: 1, label: "Dagen innan" },
+    { min: 0, label: "På julafton" }
+  ];
+  const CHEV = '<svg class="p-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const CLOCK = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5.8V9l2 1.3M6.5 1.8h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const and = a => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} och ${a[a.length - 1]}`;
+  const $ = s => document.querySelector(s);
+
+  const svg = $("#julbord-svg");
+  const photo = $(".photo");
+  const CARDS = (() => { try { return JSON.parse(svg.dataset.cards); } catch (e) { return []; } })();
+  const stage = $(".stage");
+  const tag = $("#jb-tag");
+  const panel = $("#jb-panel");
+  const overview = $("#meny");
+  const inline = $("#jb-recipe");
+  const sheet = $("#jb-sheet");
+  const sheetBody = $("#jb-sheet-body");
+  const timersEl = $("#jb-timers");
+  const wide = matchMedia("(min-width: 1000px)");
+  let current = null;
+
+  const dishEl = id => svg && svg.querySelector(`.dish[data-id="${id}"]`);
+  const partItems = p => [...(p.items || []), ...(p.groups || []).flatMap(g => g.items)];
+
+  /* Avbockat sparas bara i den här webbläsaren */
+  const store = {
+    get(id) { try { return JSON.parse(localStorage.getItem(`jb:${id}`)) || {}; } catch (e) { return {}; } },
+    set(id, v) { try { localStorage.setItem(`jb:${id}`, JSON.stringify(v)); } catch (e) { /* ingen lagring */ } }
+  };
+
+  /* Bordet */
+  function showTag(g, text) {
+    const a = g.getBoundingClientRect();
+    const b = stage.getBoundingClientRect();
+    tag.textContent = text;
+    tag.style.left = `${a.left - b.left + a.width / 2}px`;
+    tag.style.top = `${a.top - b.top + 4}px`;
+    tag.classList.add("show");
+  }
+  const hideTag = () => tag.classList.remove("show");
+
+  /* Rätten man pekar på lyfter lite från bordet. Varje rätt har en egen utskuren bild
+     (lyft/<id>.webp) som ligger exakt över fotot och en mjuk skugga (skugga/<id>.webp),
+     så flera kan lyfta och sjunka samtidigt. */
+  const liftEls = new Map();
+  document.querySelectorAll(".lift, .shade").forEach(el => {
+    if (!liftEls.has(el.dataset.id)) liftEls.set(el.dataset.id, []);
+    liftEls.get(el.dataset.id).push(el);
+  });
+  const loadLift = el => { if (el && !el.getAttribute("src")) el.src = el.dataset.src; };
+  let hoverId = null;
+  function settle() {
+    const keep = wide.matches ? current : null;
+    liftEls.forEach((els, id) => {
+      const up = id === hoverId || id === keep;
+      els.forEach(el => {
+        if (up) loadLift(el);
+        el.classList.toggle("up", up);
+      });
+    });
+  }
+
+  if (svg) {
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", "Julbordet sett snett ovanifrån. Välj en rätt för att se receptet.");
+    svg.querySelectorAll(".dish").forEach(g => {
+      const i = INDEX.get(g.dataset.id);
+      if (i === undefined) return;
+      const r = RECIPES[i];
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", `${r.name}. Visa receptet.`);
+      g.addEventListener("click", () => go(r.id));
+      g.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(r.id); }
+      });
+      const enter = () => { hoverId = r.id; settle(); showTag(g, r.name); };
+      const leave = () => { if (hoverId === r.id) hoverId = null; settle(); hideTag(); };
+      g.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") enter(); });
+      g.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") leave(); });
+      g.addEventListener("focus", () => { if (g.matches(":focus-visible")) enter(); });
+      g.addEventListener("blur", () => { if (hoverId === r.id) leave(); });
+    });
+    /* Hämta de utskurna rätterna i förväg där det går att peka med musen */
+    if (matchMedia("(hover: hover)").matches) {
+      addEventListener("load", () => setTimeout(() => {
+        liftEls.forEach(els => els.forEach(el => { loadLift(el); if (el.decode) el.decode().catch(() => {}); }));
+      }, 400));
+    }
+    /* Ljusen fladdrar i otakt */
+    svg.querySelectorAll(".glow").forEach((f, i) => {
+      f.style.animationDelay = `${-((i * 0.83) % 2.3)}s`;
+      f.style.animationDuration = `${2.2 + (i % 3) * 0.55}s`;
+    });
+  }
+
+  /* Menyn och tidsplanen */
+  function renderOverview() {
+    const menu = COURSES.map(c => {
+      const items = RECIPES.filter(r => r.course === c.id).map(r =>
+        `<li><button type="button" class="dish-link" data-go="${r.id}">${esc(r.name)}</button>${r.experimental ? ' <span class="exp">(experiment)</span>' : ""}</li>`).join("");
+      return `<section class="course"><h3>${esc(c.name)}</h3><ul class="dish-list">${items}</ul></section>`;
+    }).join("");
+    const plan = PLAN.map((b, i) => {
+      const max = i === 0 ? Infinity : PLAN[i - 1].min - 1;
+      const list = RECIPES.filter(r => r.aheadDays >= b.min && r.aheadDays <= max);
+      if (!list.length) return "";
+      const links = list.map(r => `<a class="plan-link" href="#${r.id}">${esc(r.short || r.name)}</a>`);
+      return `<p><span class="when">${b.label}:</span> ${and(links)}.</p>`;
+    }).join("");
+    const link = id => { const r = RECIPES[INDEX.get(id)]; return `<a class="plan-link" href="#${id}">${esc(r.dish || r.short)}</a>`; };
+    const special = SPECIAL.map(g => `
+      <h3>${esc(g.group)}</h3>
+      <ul class="special-list">${g.items.map(it =>
+        `<li><b>${esc(it.name)}</b> till ${and(it.for.map(link))}.${it.note ? ` ${esc(it.note)}` : ""}</li>`).join("")}</ul>`).join("");
+    overview.innerHTML = `
+      <h2>Menyn</h2>
+      ${menu}
+      <section class="plan" aria-labelledby="plan-h">
+        <h2 id="plan-h">Tidsplan</h2>
+        <p>Så här långt i förväg behöver du börja.</p>
+        ${plan}
+      </section>
+      <section class="special" id="svart-att-hitta" aria-labelledby="special-h">
+        <h2 id="special-h">Svårt att få tag på</h2>
+        <p>Det mesta finns i vanliga matbutiker. Det här kan behöva letas upp eller beställas.</p>
+        ${special}
+        <p>${esc(CHECK_VEGAN)}</p>
+        <div class="shop-actions"><button type="button" class="btn" data-copy-special>Kopiera listan</button><span class="copied" role="status"></span></div>
+      </section>`;
+  }
+
+  function specialText() {
+    const lines = ["Svårt att få tag på (Ett veganskt julbord)", ""];
+    SPECIAL.forEach(g => {
+      lines.push(`${g.group}:`);
+      g.items.forEach(it => {
+        const names = it.for.map(id => { const r = RECIPES[INDEX.get(id)]; return r.dish || r.short; });
+        lines.push(`- ${it.name}, till ${and(names)}.${it.note ? ` ${it.note}` : ""}`);
+      });
+      lines.push("");
+    });
+    lines.push(CHECK_VEGAN);
+    return lines.join("\n");
+  }
+
+  /* Ett recept */
+  function ingRow(it, key, done) {
+    const m = it.match(AMT);
+    const pressed = done ? "true" : "false";
+    return m
+      ? `<li><button type="button" class="ing-row" data-ing="${key}" aria-pressed="${pressed}"><span class="box" aria-hidden="true"></span><span class="amt">${esc(m[1])}</span><span>${esc(m[2])}</span></button></li>`
+      : `<li><button type="button" class="ing-row full" data-ing="${key}" aria-pressed="${pressed}"><span class="box" aria-hidden="true"></span><span>${esc(it)}</span></button></li>`;
+  }
+
+  function withTimers(text, label) {
+    let out = "";
+    let last = 0;
+    for (const m of text.matchAll(TIMER)) {
+      const first = m[1] === "en" || m[1] === "ett" ? 1 : m[1] === "½" ? 0.5 : parseFloat(m[1].replace("½", ".5").replace(",", "."));
+      const unit = m[3].startsWith("tim") ? 60 : 1;
+      const minutes = first * unit;
+      out += esc(text.slice(last, m.index));
+      if (minutes >= 1 && minutes <= 180) {
+        out += `<button type="button" class="timer" data-min="${minutes}" data-label="${esc(label)}" aria-label="Starta en timer på ${esc(m[0])}">${CLOCK}${esc(m[0])}</button>`;
+      } else {
+        out += esc(m[0]);
+      }
+      last = m.index + m[0].length;
+    }
+    return out + esc(text.slice(last));
+  }
+
+  /* Överst i receptet visas rätten, utskuren ur fotot av bordet */
+  function artHTML(r) {
+    const g = dishEl(r.id);
+    if (!g || !g.dataset.box) return "";
+    const [x, y, w, h] = g.dataset.box.split(" ").map(Number);
+    const IW = 1280, IH = 3840, A = 2.4;
+    let H = Math.max(h * 1.3, (w * 1.15) / A);
+    let W = H * A;
+    if (W > IW) { W = IW; H = W / A; }
+    let vx = Math.min(Math.max(x + w / 2 - W / 2, 0), IW - W);
+    let vy = Math.min(Math.max(y + h / 2 - H / 2, 0), IH - H);
+    /* Flytta utsnittet så att rubrikkorten på löparen inte klipps itu i kanten */
+    const over = ([cx, cy, cw, ch]) => cx < vx + W && cx + cw > vx && cy < vy + H && cy + ch > vy;
+    CARDS.forEach(c => {
+      const [cx, cy, cw, ch] = c;
+      if (!over(c)) return;
+      if (cx >= x + w) vx = Math.min(Math.max(Math.min(vx, cx - 3 - W), x + w - W, 0), IW - W);
+      else if (cx + cw <= x) vx = Math.max(Math.min(Math.max(vx, cx + cw + 3), x, IW - W), 0);
+      if (!over(c)) return;
+      if (cy + ch / 2 < y + h / 2) vy = Math.min(Math.max(vy, cy + ch + 3), y + h * 0.08);
+      else vy = Math.max(Math.min(vy, cy - 3 - H), y + h * 0.92 - H);
+      vy = Math.min(Math.max(vy, 0), IH - H);
+    });
+    const src = (photo && photo.currentSrc) || "julbord-1280.webp";
+    return `<figure class="r-art"><svg viewBox="${Math.round(vx)} ${Math.round(vy)} ${Math.round(W)} ${Math.round(H)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><image href="${esc(src)}" width="${IW}" height="${IH}"></image></svg></figure>`;
+  }
+
+  function recipeHTML(r, mode) {
+    const i = INDEX.get(r.id);
+    const prev = RECIPES[i - 1];
+    const next = RECIPES[i + 1];
+    const c = COURSE[r.course];
+    const saved = store.get(r.id);
+    const doneSteps = new Set(saved.s || []);
+    const doneIng = new Set(saved.i || []);
+
+    /* Varje del fälls ut för sig. data-step räknas genom hela receptet, så att
+       sparade bockar hänger ihop, men numret som visas börjar om i varje del. */
+    let n = 0;
+    const parts = r.parts.map((p, k) => {
+      const box = p.groups
+        ? p.groups.map((g, gi) => `<h4>${esc(g.name)}</h4><ul class="ing">${g.items.map((it, ii) => ingRow(it, `${k}.${gi}.${ii}`, doneIng.has(`${k}.${gi}.${ii}`))).join("")}</ul>`).join("")
+        : p.items && p.items.length
+          ? `<ul class="ing">${p.items.map((it, ii) => ingRow(it, `${k}.${ii}`, doneIng.has(`${k}.${ii}`))).join("")}</ul>` : "";
+      let allDone = p.steps.length > 0;
+      const steps = p.steps.map((s, j) => {
+        n += 1;
+        const done = doneSteps.has(n);
+        if (!done) allDone = false;
+        return `
+          <li class="step${s.key ? " key" : ""}${done ? " done" : ""}">
+            <button type="button" class="step-check" data-step="${n}" aria-pressed="${done}" aria-label="Steg ${j + 1}: ${esc(s.title)}. Markera som klart."><span class="no">${j + 1}.</span><span class="ok" aria-hidden="true">✓</span></button>
+            <p class="step-text">${withTimers(s.text, s.title)}</p>
+          </li>`;
+      }).join("");
+      const after = r.parts[k + 1];
+      return `
+        <details class="part${allDone ? " done" : ""}" id="${mode}-part-${k}" name="${mode}-parts" style="--tint:${TINTS[k % TINTS.length]}">
+          <summary><span class="p-name">${esc(p.name)}</span>${p.time ? `<span class="p-time">${esc(p.time)}</span>` : ""}<span class="p-done">✓<span class="sr"> klar</span></span>${CHEV}</summary>
+          <div class="p-body">
+            ${box ? `<div class="ing-box">${box}</div>` : ""}
+            <ol class="steps">${steps}</ol>
+            ${after ? `<button type="button" class="btn next-part" data-next="${mode}-part-${k + 1}">Nästa: ${esc(after.name)}</button>` : ""}
+          </div>
+        </details>`;
+    }).join("");
+
+    const shop = r.parts.map(p => {
+      const items = partItems(p);
+      return items.length ? `<h4>${esc(p.name)}</h4><ul>${items.map(it => `<li>${esc(it)}</li>`).join("")}</ul>` : "";
+    }).join("");
+    const tools = r.tools && r.tools.length ? `<p class="r-note"><b>Redskap:</b> ${esc(and(r.tools))}.</p>` : "";
+    const tips = r.tips && r.tips.length
+      ? `<section class="r-tips"><h3>Tips</h3><ul>${r.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>` : "";
+    const credits = r.credits && r.credits.length
+      ? `<p class="r-credit">Inspiration: ${and(r.credits.map(cr => `<a href="${esc(cr.url)}" target="_blank" rel="noopener">${esc(cr.label)}</a>`))}.</p>` : "";
+
+    return `
+      <div class="r-bar">
+        <span>${esc(c.name)}</span>
+        <button type="button" class="btn" data-close>${mode === "inline" ? "Till menyn" : "Stäng"}</button>
+      </div>
+      <div class="card r-card">
+      ${artHTML(r)}
+      <h2 class="r-title" tabindex="-1">${esc(r.name)}</h2>
+      <p class="r-lead">${esc(r.lead)}</p>
+      <p class="r-meta">${esc(r.serves)} · ${esc(r.time)} · ${esc(r.level)}</p>
+      <p class="r-note"><b>I förväg:</b> ${esc(r.ahead)}</p>
+      ${tools}
+      <details class="shop">
+        <summary>Inköpslista</summary>
+        <div class="shop-body">
+          ${shop}
+          <div class="shop-actions"><button type="button" class="btn" data-copy="${r.id}">Kopiera listan</button><span class="copied" role="status"></span></div>
+        </div>
+      </details>
+      <h3 class="parts-h">Gör så här</h3>
+      <div class="parts">${parts}</div>
+      ${tips}
+      ${credits}
+      <nav class="r-nav" aria-label="Fler recept">
+        ${prev ? `<button type="button" class="nav-link" data-go="${prev.id}">← ${esc(prev.name)}</button>` : ""}
+        ${next ? `<button type="button" class="nav-link next" data-go="${next.id}">${esc(next.name)} →</button>` : ""}
+      </nav>
+      </div>`;
+  }
+
+  function shopText(r) {
+    const lines = [r.name, ""];
+    r.parts.forEach(p => {
+      const items = partItems(p);
+      if (!items.length) return;
+      lines.push(`${p.name}:`);
+      items.forEach(it => lines.push(`- ${it}`));
+      lines.push("");
+    });
+    if (r.tools && r.tools.length) lines.push(`Redskap: ${and(r.tools)}`);
+    return lines.join("\n").trim();
+  }
+
+  function saveTicks(root) {
+    if (!current) return;
+    const s = [...root.querySelectorAll('.step-check[aria-pressed="true"]')].map(b => Number(b.dataset.step));
+    const i = [...root.querySelectorAll('.ing-row[aria-pressed="true"]')].map(b => b.dataset.ing);
+    store.set(current, { s, i });
+  }
+
+  /* Timrar */
+  const timers = [];
+  let audio = null;
+  let tick = null;
+  const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+
+  function chime() {
+    if (!audio) return;
+    try {
+      const t0 = audio.currentTime;
+      [0, 0.45, 0.9].forEach(d => {
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.type = "sine";
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, t0 + d);
+        g.gain.exponentialRampToValueAtTime(0.25, t0 + d + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.35);
+        o.connect(g).connect(audio.destination);
+        o.start(t0 + d);
+        o.stop(t0 + d + 0.4);
+      });
+    } catch (e) { /* inget ljud */ }
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* ingen vibration */ }
+  }
+
+  function renderTimers() {
+    timersEl.innerHTML = timers.map(t => {
+      const left = Math.max(0, Math.round((t.end - Date.now()) / 1000));
+      return `<div class="timer-card${t.done ? " done" : ""}">
+        <span class="t-label"><small>${esc(t.recipe)}</small>${esc(t.label)}</span>
+        <span class="t-time">${t.done ? "Klart" : fmt(left)}</span>
+        <button type="button" class="t-x" data-stop="${t.id}" aria-label="Stäng timern för ${esc(t.label)}">×</button>
+      </div>`;
+    }).join("");
+  }
+
+  function startTimer(btn) {
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+    } catch (e) { audio = null; }
+    const r = RECIPES[INDEX.get(current)];
+    timers.push({
+      id: Date.now(),
+      recipe: r ? r.name : "",
+      label: btn.dataset.label,
+      end: Date.now() + Number(btn.dataset.min) * 60000,
+      done: false
+    });
+    btn.classList.add("running");
+    if (!tick) {
+      tick = setInterval(() => {
+        let rang = false;
+        timers.forEach(t => {
+          if (!t.done && Date.now() >= t.end) { t.done = true; rang = true; }
+        });
+        if (rang) chime();
+        if (!timers.length) { clearInterval(tick); tick = null; }
+        renderTimers();
+      }, 1000);
+    }
+    renderTimers();
+  }
+
+  function placeTimers() {
+    const host = sheet.open ? sheet : document.body;
+    if (timersEl.parentNode !== host) host.appendChild(timersEl);
+  }
+
+  /* Delarna: en öppen i taget */
+  function resume(root) {
+    // Har man bockat av steg tidigare öppnas första delen som inte är klar.
+    if (!root.querySelector('.step-check[aria-pressed="true"]')) return;
+    const d = [...root.querySelectorAll("details.part")].find(x => !x.classList.contains("done"));
+    if (d) { d.dataset.quiet = "1"; d.open = true; }
+  }
+
+  function markPart(part) {
+    if (!part) return;
+    const all = [...part.querySelectorAll(".step-check")];
+    part.classList.toggle("done", all.length > 0 && all.every(b => b.getAttribute("aria-pressed") === "true"));
+  }
+
+  document.addEventListener("toggle", e => {
+    const d = e.target;
+    if (!d.classList || !d.classList.contains("part") || !d.open) return;
+    d.parentNode.querySelectorAll(":scope > details.part[open]").forEach(o => { if (o !== d) o.open = false; });
+    if (d.dataset.quiet) { delete d.dataset.quiet; return; }
+    const jump = Boolean(d.dataset.jump);
+    delete d.dataset.jump;
+    const bar = d.closest(".recipe") && d.closest(".recipe").querySelector(".r-bar");
+    const top = d.getBoundingClientRect().top;
+    const barBottom = bar ? bar.getBoundingClientRect().bottom : 0;
+    if (jump || top < barBottom || top > innerHeight - 140) {
+      d.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
+    }
+    if (jump) d.querySelector("summary").focus({ preventScroll: true });
+  }, true);
+
+  /* Öppna, stänga och adresser */
+  function setActive(id) {
+    if (!svg) return;
+    svg.querySelectorAll(".dish.is-active").forEach(g => g.classList.remove("is-active"));
+    const g = id && dishEl(id);
+    if (g) g.classList.add("is-active");
+    settle();
+  }
+
+  function show(id) {
+    const r = RECIPES[INDEX.get(id)];
+    if (!r) return;
+    current = id;
+    setActive(id);
+    hideTag();
+    if (wide.matches) {
+      if (sheet.open) sheet.close();
+      inline.innerHTML = recipeHTML(r, "inline");
+      resume(inline);
+      overview.hidden = true;
+      inline.hidden = false;
+      panel.scrollTop = 0;
+      const g = dishEl(id);
+      if (g) g.scrollIntoView({ block: "nearest" });
+      inline.querySelector(".r-title").focus({ preventScroll: true });
+    } else {
+      sheetBody.innerHTML = recipeHTML(r, "sheet");
+      resume(sheetBody);
+      if (!sheet.open) sheet.showModal();
+      sheet.scrollTop = 0;
+      sheetBody.querySelector(".r-title").focus({ preventScroll: true });
+    }
+    placeTimers();
+  }
+
+  function hide() {
+    current = null;
+    setActive(null);
+    if (sheet.open) sheet.close();
+    inline.hidden = true;
+    inline.innerHTML = "";
+    overview.hidden = false;
+    placeTimers();
+  }
+
+  function close() {
+    const id = current;
+    hide();
+    if (location.hash) {
+      try { history.replaceState(null, "", location.pathname + location.search); }
+      catch (e) { location.hash = ""; }
+    }
+    const g = id && dishEl(id);
+    if (g) g.focus({ preventScroll: true });
+  }
+
+  function go(id) {
+    if (location.hash === `#${id}`) show(id);
+    else location.hash = id;
+  }
+
+  function route() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (INDEX.has(id)) { show(id); return; }
+    if (current) hide();
+    // Länkar till menyn eller listan med svåra varor
+    const el = id && document.getElementById(id);
+    if (el && overview.contains(el)) el.scrollIntoView({ block: "start" });
+  }
+
+  document.addEventListener("click", async e => {
+    const t = e.target.closest("[data-go], [data-close], [data-copy], [data-copy-special], [data-stop], [data-next], .step-check, .ing-row, .timer");
+    if (!t) return;
+    const root = t.closest(".recipe");
+    if (t.hasAttribute("data-go")) go(t.dataset.go);
+    else if (t.hasAttribute("data-close")) close();
+    else if (t.hasAttribute("data-next")) {
+      const after = document.getElementById(t.dataset.next);
+      const part = t.closest(".part");
+      if (after) {
+        after.dataset.jump = "1";
+        after.open = true;
+        if (part) part.open = false;
+      }
+    }
+    else if (t.hasAttribute("data-copy")) {
+      const r = RECIPES[INDEX.get(t.dataset.copy)];
+      const note = t.parentNode.querySelector(".copied");
+      try { await navigator.clipboard.writeText(shopText(r)); note.textContent = "Kopierad."; }
+      catch (err) { note.textContent = "Det gick inte att kopiera här. Markera listan och kopiera den själv."; }
+    } else if (t.hasAttribute("data-copy-special")) {
+      const note = t.parentNode.querySelector(".copied");
+      try { await navigator.clipboard.writeText(specialText()); note.textContent = "Kopierad."; }
+      catch (err) { note.textContent = "Det gick inte att kopiera här. Markera listan och kopiera den själv."; }
+    } else if (t.hasAttribute("data-stop")) {
+      const k = timers.findIndex(x => String(x.id) === t.dataset.stop);
+      if (k >= 0) timers.splice(k, 1);
+      renderTimers();
+    } else if (t.classList.contains("timer")) {
+      startTimer(t);
+    } else if (t.classList.contains("step-check")) {
+      const on = t.getAttribute("aria-pressed") !== "true";
+      t.setAttribute("aria-pressed", String(on));
+      t.closest(".step").classList.toggle("done", on);
+      markPart(t.closest(".part"));
+      if (root) saveTicks(root);
+    } else if (t.classList.contains("ing-row")) {
+      t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true"));
+      if (root) saveTicks(root);
+    }
+  });
+  sheet.addEventListener("close", () => { if (current && !wide.matches) close(); });
+  window.addEventListener("hashchange", route);
+  wide.addEventListener("change", () => { if (current) show(current); });
+
+  renderOverview();
+  route();
+})();
+</script>
+</body>
+</html>
